@@ -1,5 +1,5 @@
 import pytest
-from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes
+from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes, reply_language
 from genie_agent.limits import Limits
 from twiggy_shared.vocabulary import Diet
 
@@ -64,6 +64,22 @@ def test_things_to_avoid(text: str, avoid: list[str]) -> None:
 )
 def test_hinglish(text: str, expected: Limits) -> None:
     assert Limits().updated_from(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "current", "expected"),
+    [
+        ("chicken biryani for two", "English", "English"),
+        ("something nice", "English", "English"),
+        ("kuch teekha 300 ke andar", "English", "Hinglish"),
+        ("ok", "Hinglish", "Hinglish"),
+        ("show me some desserts", "Hinglish", "English"),
+        ("कुछ तीखा चाहिए", "English", "the language"),
+        ("₹300 max, crème brûlée", "English", "English"),
+    ],
+)
+def test_reply_language(text: str, current: str, expected: str) -> None:
+    assert reply_language(text, current).startswith(expected)
 
 
 def test_personal_diet_stays_but_a_passing_mention_does_not() -> None:

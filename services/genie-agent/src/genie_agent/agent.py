@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from genie_agent import gate, prompts, views
 from genie_agent.events import Event
-from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes
+from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes, reply_language
 from genie_agent.llm.base import (
     AssistantMessage,
     LanguageModel,
@@ -69,6 +69,7 @@ class Turn:
         state = self._state
         previous = [m.text for m in state.messages if isinstance(m, UserMessage)][-1:]
         state.messages.append(UserMessage(text=text))
+        state.language = reply_language(text, state.language)
         if state.pending and state.pending.typed_yes_counts and is_clear_yes(text):
             async for event in self._place(state.pending):
                 yield event

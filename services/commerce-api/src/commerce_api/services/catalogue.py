@@ -85,14 +85,17 @@ class _Sorted:
     reasons: list[str]
 
 
+def _reasons(dish: Dish, rules: list[FoodRules]) -> list[str]:
+    return sorted({c.message for rule in rules for c in find_conflicts(dish, rule)})
+
+
 def _separate_unsafe(dishes: list[Dish], rules: list[FoodRules]) -> _Sorted:
     safe: dict[str, list[Dish]] = defaultdict(list)
     hidden, reasons = 0, set()
     for dish in dishes:
-        conflicts = [c for rule in rules for c in find_conflicts(dish, rule)]
-        if conflicts:
+        if conflicts := _reasons(dish, rules):
             hidden += 1
-            reasons |= {c.message for c in conflicts}
+            reasons.update(conflicts)
         else:
             safe[dish.restaurant_id].append(dish)
     return _Sorted(safe, hidden, sorted(reasons))
@@ -110,10 +113,17 @@ def _fitting(dishes: list[Dish], filters: SearchFilters, context: Context) -> li
 
 
 def _nothing_found(
-    in_city: list[Dish], cuisines: list[str], filters: SearchFilters, context: Context
+    in_city: list[Dish], unsafe: list[Dish], cuisines: list[str], filters: SearchFilters, context: Context
 ) -> Notice:
     """Names real dishes to offer instead. An AI left with nothing tends to invent one."""
     message = f"Nothing matched. Cuisines in {filters.city or context.profile.city}: {', '.join(cuisines)}."
+    if unsafe:
+        # Without this an AI says the dish does not exist, which is not true.
+        why = {d.name.split(" (")[0]: " and ".join(_reasons(d, _all_rules(filters, context))) for d in unsafe}
+        named = "; ".join(f"{name} {reason}" for name, reason in list(why.items())[:SUGGESTED_DISHES])
+        message = f"Left out because the user cannot have them: {named}. Tell the user this reason. {message}"
+    elif filters.query:
+        message += f" No dish is named '{filters.query}'."
     if filters.query:
         safe = _separate_unsafe(_fitting(in_city, filters, context), _all_rules(filters, context)).safe
         dishes = [dish for group in safe.values() for dish in group]
@@ -129,9 +139,7 @@ def _nothing_found(
                 f"arrives in {context.eta(d.restaurant, [d.prep_minutes])} minutes)"
                 for d in offers
             )
-            message += (
-                f" No dish is named '{query}', but these fit the other filters and the profile: {names}."
-            )
+            message += f" These fit the other filters and the profile: {names}."
     return Notice(code="NO_MATCH", message=message)
 
 
@@ -190,7 +198,7 @@ def search_restaurants(session: Session, filters: SearchFilters, context: Contex
         hidden_unsafe_dishes=result.hidden,
         hidden_reasons=result.reasons,
         similar_restaurants=_similar(in_city, filters.query) if filters.query and not named else [],
-        notices=[] if found else [_nothing_found(in_city, cuisines, filters, context)],
+        notices=[] if found else [_nothing_found(in_city, fitting, cuisines, filters, context)],
     )
 
 

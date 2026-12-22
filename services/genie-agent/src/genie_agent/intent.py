@@ -15,6 +15,24 @@ _FILLER = re.compile(
 )
 
 
+# Common Hindi words in Latin letters that are neither English words nor dish names.
+_HINGLISH = re.compile(
+    r"\b(?:kuch|chahiye|hai|hain|hoon|nahi|nahin|mujhe|mera|meri|mere|aap|kya|aur|bina|andar|teekha|haan|theek|"
+    r"karo|kardo|kar do|de do|mangwa|jagah|khana|khane|sasta|wala|accha|bhai|lekin|yaar|bhejo|dalna)\b",
+    re.IGNORECASE,
+)
+
+
+def reply_language(text: str, current: str) -> str:
+    """Asked to match the user's language, the AI answered plain English in Hinglish. So code decides."""
+    if re.search(r"[^\W\d_a-zA-Z\u00c0-\u024f]", text):
+        return "the language and script of the user's last message"
+    if _HINGLISH.search(text):
+        return "Hinglish (Hindi in Latin letters)"
+    # "ok", "two" or "Jeera Rice" do not say much, so the language stays.
+    return "English" if len(re.findall(r"[a-zA-Z]+", text)) >= 3 else current
+
+
 def is_clear_yes(text: str) -> bool:
     """True only if the whole message is a yes. "Yes but make it two" is not."""
     text = text.lower().replace("\u2019", "'")

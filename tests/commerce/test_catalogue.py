@@ -65,6 +65,12 @@ def test_empty_search_says_what_the_city_has(make_user: MakeUser) -> None:
     )
 
 
+def test_a_hidden_dish_is_explained_not_denied(make_user: MakeUser) -> None:
+    user = make_user(diet="veg", allergens=["peanut"])
+    notice = user.ok("GET", "/api/restaurants?query=lemon rice")["notices"][0]["message"]
+    assert "Lemon Rice contains peanut" in notice and "No dish is named" not in notice
+
+
 def test_empty_search_offers_real_safe_dishes(make_user: MakeUser) -> None:
     user = make_user(diet="jain", allergens=["gluten"], city="Chennai")
     notice = user.ok("GET", "/api/restaurants?query=jain")["notices"][0]["message"]

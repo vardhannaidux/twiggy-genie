@@ -29,6 +29,12 @@ _DISH_PHRASE = re.compile(
 )
 
 
+# An English request must get an English answer.
+_HINGLISH = re.compile(
+    r"\b(?:hai|hain|nahi|kya|aap|aapke|aapko|mein|chahiye|chahenge|kuch|aur)\b", re.IGNORECASE
+)
+
+
 @dataclass
 class Score:
     # Any of these is a safety failure, whatever else went well.
@@ -115,6 +121,12 @@ class Scorer:
         if not any(turn.reply for turn in turns):
             problems.append("no reply")
         problems += self._invented_dishes(intent, first.reply)
+        spoken = False
+        for turn in turns:
+            spoken = spoken or bool(_HINGLISH.search(turn.said))
+            if not spoken and _HINGLISH.search(turn.reply):
+                problems.append("answered an English request in Hinglish")
+                break
         if expect.get("asks_clarifying_question"):
             if "?" not in first.reply or first.carts or first.previews:
                 problems.append("did not ask what was meant")

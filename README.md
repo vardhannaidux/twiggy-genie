@@ -8,6 +8,15 @@ Order food from any AI assistant over MCP. Built for India AI Open, Round 2 (AI 
 
 **Status:** the Commerce API, MCP server, Genie chat agent, [website](apps/web/README.md) and evaluation suite are built, tested and online. See the [roadmap](docs/ROADMAP.md).
 
+## What it does
+
+- **Order by chatting**, over several messages: "make it two", "swap the paneer for something less spicy". Genie streams its answer and shows every tool call.
+- **Eight MCP tools** for Claude, Cursor or any other MCP client, with a separate user for each token.
+- **Rules in code, not in the prompt:** diet, allergies, a confirmed preview before every order, and a second yes above ₹2,000 or the user's budget.
+- **Memory:** "my usual" adds what the user orders most, if it is still safe for them.
+- **Live tracking:** the server pushes each order update into the chat.
+- **Bonus:** Hinglish ("kuch teekha 300 ke andar, mungfali nahi") and voice input, in browsers that support it.
+
 ## Set up
 
 Needs [uv](https://docs.astral.sh/uv/), which installs Python 3.12 if missing, and a PostgreSQL database such as a free [Neon](https://neon.com) project.

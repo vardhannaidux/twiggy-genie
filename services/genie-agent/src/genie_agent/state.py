@@ -41,3 +41,4 @@ class ConversationState(BaseModel):
     # Dishes shown by tools in this conversation, by id.
     dishes: dict[str, SeenDish] = {}
     last_order_id: str | None = None
+    language: str = "English"
