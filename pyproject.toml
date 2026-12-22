@@ -38,4 +38,4 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["packages/shared/src", "services/commerce-api/src", "services/mcp-server/src", "services/genie-agent/src", "deploy"]
+files = ["packages/shared/src", "services/commerce-api/src", "services/mcp-server/src", "services/genie-agent/src", "deploy", "evals"]
