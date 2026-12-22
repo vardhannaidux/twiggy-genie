@@ -28,6 +28,9 @@ from genie_agent.store import ConversationStore
 
 logger = logging.getLogger(__name__)
 
+# The AI can think for many seconds. A comment line this often keeps the connection from looking dead.
+HEARTBEAT_SECONDS = 5
+
 DAY_SECONDS = 24 * 60 * 60
 router = APIRouter(prefix="/agent", tags=["agent"])
 
@@ -222,7 +225,14 @@ async def _respond(
     task.add_done_callback(services.tasks.discard)
 
     async def stream() -> AsyncIterator[str]:
-        while (event := await queue.get()) is not None:
+        while True:
+            try:
+                event = await asyncio.wait_for(queue.get(), HEARTBEAT_SECONDS)
+            except TimeoutError:
+                yield ": still here\n\n"
+                continue
+            if event is None:
+                return
             yield event.encode()
 
     # X-Accel-Buffering asks proxies to pass each event on at once.

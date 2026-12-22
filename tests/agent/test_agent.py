@@ -10,6 +10,7 @@ from typing import Any
 
 import httpx2
 import pytest
+from genie_agent import main
 from genie_agent.store import Conversation
 from sqlalchemy import Engine, inspect, update
 from sqlalchemy.orm import Session
@@ -258,3 +259,13 @@ def test_expired_preview_is_shown_again(chat: Chat, scripted_model: ScriptedMode
         )
     assert "new one" in text(chat.say("yes")) and chat.orders() == []
     assert "order" in names(chat.say("yes"))
+
+
+def test_a_slow_answer_keeps_the_connection_alive(
+    chat: Chat, scripted_model: ScriptedModel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(main, "HEARTBEAT_SECONDS", 0.1)
+    monkeypatch.setattr(scripted_model, "thinking_seconds", 0.5)
+    scripted_model.will("Hi!")
+    body = chat.http.post("/agent/chat", json={"message": "hello"}).text
+    assert ": still here\n\n" in body and "Hi!" in body and "event: done" in body
