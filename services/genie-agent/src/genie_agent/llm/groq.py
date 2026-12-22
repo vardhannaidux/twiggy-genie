@@ -1,0 +1,154 @@
+"""Groq, the backup from another provider, for when every Gemini model is out of quota.
+
+Its free limits are small (about 100 calls a day), so it is only used last.
+"""
+
+import asyncio
+import json
+import logging
+from collections.abc import AsyncIterator, Sequence
+from typing import Any
+
+import httpx2
+
+from genie_agent.llm.base import (
+    AssistantMessage,
+    Message,
+    ModelUnavailableError,
+    Prompt,
+    Reply,
+    Restart,
+    TextDelta,
+    ToolCall,
+    ToolMessage,
+    Usage,
+    UserMessage,
+)
+
+logger = logging.getLogger(__name__)
+
+_URL = "https://api.groq.com/openai/v1/chat/completions"
+# Counted against the limit of tokens per minute before the answer starts, so kept small.
+_MAX_ANSWER_TOKENS = 1500
+
+
+class GroqModel:
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        first_token_seconds: float,
+        transport: httpx2.AsyncBaseTransport | None = None,
+    ) -> None:
+        self._headers = {"Authorization": f"Bearer {api_key}"}
+        self._model = model
+        self._first_token_seconds = first_token_seconds
+        self._transport = transport
+
+    async def stream(self, prompt: Prompt) -> AsyncIterator[TextDelta | Restart | Reply]:
+        shown = False
+        try:
+            async for event in self._stream_once(prompt):
+                shown = True
+                yield event
+            return
+        except (httpx2.HTTPError, TimeoutError, OSError, ValueError) as error:
+            # ValueError covers an answer or tool call that is not valid JSON.
+            logger.warning("Model %s failed: %s %s", self._model, type(error).__name__, error)
+        if shown:
+            yield Restart()
+        raise ModelUnavailableError
+
+    async def _stream_once(self, prompt: Prompt) -> AsyncIterator[TextDelta | Reply]:
+        message = AssistantMessage(model=self._model)
+        usage = Usage(model=self._model)
+        # Tool calls arrive in pieces, each naming the call it belongs to.
+        calls: dict[int, dict[str, str]] = {}
+        finished = False
+        async with (
+            asyncio.timeout(self._first_token_seconds) as patience,
+            httpx2.AsyncClient(headers=self._headers, timeout=30, transport=self._transport) as http,
+            http.stream("POST", _URL, json=self._body(prompt)) as response,
+        ):
+            if response.status_code != 200:
+                detail = (await response.aread()).decode(errors="replace")[:300]
+                raise ValueError(f"HTTP {response.status_code}: {detail}")
+            async for line in response.aiter_lines():
+                patience.reschedule(asyncio.get_running_loop().time() + self._first_token_seconds)
+                if not line.startswith("data:"):
+                    continue
+                data = line.removeprefix("data:").strip()
+                if data == "[DONE]":
+                    finished = True
+                    break
+                chunk = json.loads(data)
+                if "error" in chunk:
+                    raise ValueError(str(chunk["error"])[:300])
+                if counts := chunk.get("usage"):
+                    usage.input_tokens = counts.get("prompt_tokens", 0)
+                    usage.output_tokens = counts.get("completion_tokens", 0)
+                for choice in chunk.get("choices", []):
+                    delta = choice["delta"]
+                    if text := delta.get("content"):
+                        message.text += text
+                        yield TextDelta(text)
+                    for piece in delta.get("tool_calls") or []:
+                        call = calls.setdefault(piece["index"], {"id": "", "name": "", "arguments": ""})
+                        call["id"] += piece.get("id") or ""
+                        call["name"] += piece.get("function", {}).get("name") or ""
+                        call["arguments"] += piece.get("function", {}).get("arguments") or ""
+                    if choice.get("finish_reason") == "length":
+                        raise ValueError("the answer was cut off")
+        if not finished:
+            raise ValueError("the answer stopped early")
+        # The gate and the MCP server check the arguments, exactly as for Gemini.
+        message.tool_calls = [
+            ToolCall(id=call["id"], name=call["name"], arguments=json.loads(call["arguments"] or "{}") or {})
+            for _, call in sorted(calls.items())
+        ]
+        yield Reply(message, usage)
+
+    def _body(self, prompt: Prompt) -> dict[str, Any]:
+        return {
+            "model": self._model,
+            "messages": [{"role": "system", "content": prompt.system}, *_messages(prompt.messages)],
+            "tools": [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": tool.name,
+                        "description": tool.description,
+                        "parameters": tool.parameters,
+                    },
+                }
+                for tool in prompt.tools
+            ],
+            "temperature": 0.2,
+            "reasoning_effort": "low",
+            "max_completion_tokens": _MAX_ANSWER_TOKENS,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }
+
+
+def _messages(messages: Sequence[Message]) -> list[dict[str, Any]]:
+    translated: list[dict[str, Any]] = []
+    for message in messages:
+        if isinstance(message, UserMessage):
+            translated.append({"role": "user", "content": message.text})
+        elif isinstance(message, ToolMessage):
+            content = json.dumps(message.result, ensure_ascii=False)
+            translated.append({"role": "tool", "tool_call_id": message.call_id, "content": content})
+        else:
+            entry: dict[str, Any] = {"role": "assistant", "content": message.text}
+            if message.tool_calls:
+                entry["tool_calls"] = [
+                    {
+                        "id": call.id,
+                        "type": "function",
+                        "function": {"name": call.name, "arguments": json.dumps(call.arguments)},
+                    }
+                    for call in message.tool_calls
+                ]
+            translated.append(entry)
+    return translated

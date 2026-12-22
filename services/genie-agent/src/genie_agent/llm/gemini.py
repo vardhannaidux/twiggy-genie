@@ -36,15 +36,19 @@ _RETRY_PAUSE_SECONDS = 2
 
 
 class GeminiModel:
-    def __init__(self, api_key: str, models: Sequence[str], first_token_seconds: float) -> None:
+    def __init__(
+        self, api_key: str, models: Sequence[str], first_token_seconds: float, has_backup: bool = False
+    ) -> None:
         self._client = genai.Client(api_key=api_key)
         self._models = models
         self._first_token_seconds = first_token_seconds
+        # With another provider waiting, a second round here would only keep the user waiting.
+        self._rounds = 1 if has_backup else 2
 
     async def stream(self, prompt: Prompt) -> AsyncIterator[TextDelta | Restart | Reply]:
-        """Try each model, then all of them once more if that would not take too long."""
+        """Try each model, then, without a backup, all once more if that would not take too long."""
         started = time.monotonic()
-        for attempt, model in enumerate([*self._models, *self._models]):
+        for attempt, model in enumerate([*self._models] * self._rounds):
             if attempt == len(self._models):
                 if time.monotonic() - started > _RETRY_WITHIN_SECONDS:
                     break

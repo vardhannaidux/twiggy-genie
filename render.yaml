@@ -12,3 +12,5 @@ services:
         sync: false # typed into Render's dashboard, never stored here
       - key: GEMINI_API_KEY
         sync: false # without it everything works except chat
+      - key: GROQ_API_KEY
+        sync: false # optional backup for the chat

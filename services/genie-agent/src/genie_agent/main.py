@@ -18,8 +18,10 @@ from twiggy_shared.rate_limit import RateLimiter
 from genie_agent.agent import Turn
 from genie_agent.config import AgentSettings
 from genie_agent.events import Event
+from genie_agent.llm.backup import WithBackup
 from genie_agent.llm.base import AssistantMessage, LanguageModel, ToolSpec, UserMessage
 from genie_agent.llm.gemini import GeminiModel
+from genie_agent.llm.groq import GroqModel
 from genie_agent.mcp_session import open_session
 from genie_agent.state import ConversationState
 from genie_agent.store import ConversationStore
@@ -61,7 +63,7 @@ class Services:
 
     def __init__(self, settings: AgentSettings, model: LanguageModel | None) -> None:
         self.settings = settings
-        self.model = model or self._gemini(settings)
+        self.model = model or self._configured(settings)
         self.engine = create_engine(
             settings.database_url.get_secret_value(),
             # Same reasons as in the Commerce API: Neon drops idle connections and pools others.
@@ -78,11 +80,15 @@ class Services:
         self.tools: list[ToolSpec] = []
 
     @staticmethod
-    def _gemini(settings: AgentSettings) -> LanguageModel | None:
-        if settings.gemini_api_key is None:
-            return None
-        key = settings.gemini_api_key.get_secret_value()
-        return GeminiModel(key, settings.models, settings.llm_first_token_seconds)
+    def _configured(settings: AgentSettings) -> LanguageModel | None:
+        wait = settings.llm_first_token_seconds
+        models: list[LanguageModel] = []
+        if key := settings.gemini_api_key:
+            has_backup = settings.groq_api_key is not None
+            models.append(GeminiModel(key.get_secret_value(), settings.models, wait, has_backup))
+        if key := settings.groq_api_key:
+            models.append(GroqModel(key.get_secret_value(), settings.groq_model, wait))
+        return WithBackup(models) if models else None
 
     async def close(self) -> None:
         if self.tasks:
