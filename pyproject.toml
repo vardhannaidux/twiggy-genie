@@ -1,0 +1,37 @@
+[project]
+name = "twiggy-genie"
+version = "0.1.0"
+description = "Order food from any AI assistant over MCP"
+requires-python = ">=3.12,<3.13"
+dependencies = ["twiggy-shared", "commerce-api"]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx2>=2.10", "ruff>=0.8", "mypy>=1.13", "pixeltable-pgserver"]
+
+[tool.uv.workspace]
+members = ["packages/*", "services/*"]
+
+[tool.uv.sources]
+twiggy-shared = { workspace = true }
+commerce-api = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["dataset"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"scripts/**" = ["E731", "E741"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["packages/shared/src", "services/commerce-api/src"]

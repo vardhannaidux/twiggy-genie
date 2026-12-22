@@ -1,0 +1,101 @@
+# API and MCP reference
+
+Status: health, evaluation token, auth and profile routes are built. The rest is the **proposed contract**. Field names follow the dataset README. Compare them with the official brief before building (ROADMAP, "What I need from you").
+
+## 1. Commerce API
+
+All routes need `Authorization: Bearer <token>` except those marked public.
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/eval/token` (public) | Create a fresh user, return a token |
+| `POST /api/auth/signup`, `POST /api/auth/login` (public) | Normal accounts |
+| `POST /api/auth/logout` | Revoke the current token |
+| `GET /api/me`, `PATCH /api/me/profile` | Read or update the profile |
+| `GET /api/restaurants` | Search |
+| `GET /api/restaurants/{id}/menu` | Menu |
+| `GET /api/cart` | View cart |
+| `POST /api/cart/items` | Add, set or remove a dish |
+| `DELETE /api/cart` | Empty the cart (web app only) |
+| `POST /api/orders/preview` | Check the cart, issue a confirmation id |
+| `POST /api/orders` | Place, body `{confirmation_id}` |
+| `GET /api/orders`, `GET /api/orders/{id}` | List or track own orders |
+| `POST /api/orders/{id}/cancel` | Cancel |
+| `GET /healthz` (public) | Liveness. Does not touch the database |
+
+### Evaluation token
+
+```json
+POST /api/eval/token
+{"diet": "veg", "allergens": ["peanuts"], "city": "Vijayawada", "budget": 500}
+-> 200 {"token": "..."}
+```
+
+`allergens` defaults to `[]` and `budget` to none, because 39 of the 40 sample intents have no budget.
+
+Input is normalised: `non-veg`, `Jain`, `eggetarian`, `peanuts`, `milk`, `wheat`, `prawn` and similar map to dataset values. "nuts" maps to both peanut and tree_nut. An unknown diet is rejected with 422. An unknown allergen is stored as unverified, and adding dishes is then refused.
+
+### Accounts
+
+```json
+POST /api/auth/signup   {"email": "...", "password": "8+ characters", "diet": "jain"}  -> 201 {"token": "..."}
+POST /api/auth/login    {"email": "...", "password": "..."}                            -> 200 {"token": "..."}
+GET  /api/me            -> {"id", "email", "profile": {"diet", "allergens", "unverified_allergens", "city", "budget"}}
+PATCH /api/me/profile   {"budget": null}   changes only the fields sent
+```
+
+Sign-up also accepts `allergens`, `city` and `budget`. Tokens last 30 days (`TOKEN_TTL_DAYS`).
+
+### Errors
+
+```json
+{"error": {"code": "ALLERGEN_CONFLICT", "message": "D0010 contains peanut.", "details": {"dish_id": "D0010", "allergens": ["peanut"]}}}
+```
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| `UNAUTHENTICATED` | 401 | Missing, expired or revoked token |
+| `INVALID_CREDENTIALS` | 401 | Wrong email or password |
+| `EMAIL_TAKEN` | 409 | Account already exists |
+| `VALIDATION_ERROR` | 422 | Bad input |
+| `NOT_FOUND` | 404 | Unknown id, or another user's order (we do not reveal which) |
+| `DIET_CONFLICT`, `ALLERGEN_CONFLICT`, `ALLERGEN_UNVERIFIABLE` | 409 | Safety refusal |
+| `RESTAURANT_CLOSED` | 409 | Not taking orders |
+| `CART_RESTAURANT_CONFLICT`, `CART_EMPTY` | 409 | Cart problem |
+| `CONFIRMATION_INVALID`, `_EXPIRED`, `_USED`, `_STALE` | 409 | Confirmation refused |
+| `CANCEL_NOT_ALLOWED` | 409 | Order already being prepared |
+
+## 2. MCP server
+
+`POST /mcp`, Streamable HTTP, bearer token required. Exactly eight tools. All return structured output with a declared schema. Business refusals come back as tool errors carrying the codes above, so a model can react.
+
+| Tool | Input | Output |
+|---|---|---|
+| `search_restaurants` | `query?`, `cuisine?`, `city?`, `max_price?`, `min_spice?`, `max_spice?`, `max_eta_minutes?`, `min_rating?`, `open_only=true`, `exclude_allergens?`, `diet?`, `limit=10` (max 25) | `restaurants[]`: id, name, city, cuisine, rating, is_open, open_hours, distance_km, min_eta_minutes, matching_dishes[] (up to 3 safe dishes); `total`; `notice?` |
+| `get_menu` | `restaurant_id`, `query?`, `max_price?`, `min_spice?`, `max_spice?`, `safe_only=false` | restaurant; `dishes[]`: all dataset fields plus eta_minutes, `safe_for_you`, `unsafe_reasons[]` |
+| `add_to_cart` | `dish_id`, `quantity=1` (0–50), `mode="add"` or `"set"`, `replace_cart=false` | cart |
+| `view_cart` | none | cart: restaurant, items[], total, eta_minutes, warnings[], version |
+| `preview_order` | none | cart fields, address, `confirmation_id`, `expires_at`, `requires_reconfirmation`, `reasons[]` |
+| `place_order` | `confirmation_id` | `status`: `placed` with order, or `reconfirmation_required` with a new `confirmation_id` and `reasons[]` |
+| `track_order` | `order_id` | order: status, items, total, eta_minutes, minutes_remaining, events[] |
+| `cancel_order` | `order_id` | order |
+
+**Notes**
+
+- **No remove or update tool is allowed**, yet "make it two" and "replace the paneer" need one. So `add_to_cart` takes `mode="set"`, and quantity 0 with `set` removes the item.
+- `get_menu` shows unsafe dishes, marked with reasons, so an agent can explain a refusal. Only `add_to_cart` changes anything, and it always enforces the rules.
+- `diet` and `exclude_allergens` in search only narrow results. They cannot loosen the profile.
+- Descriptions are not returned. The delivery address comes from the profile and is not an argument to any tool.
+- `place_order` and `cancel_order` are annotated as destructive; the read tools as read-only.
+
+## 3. Agent service
+
+| Method and path | Purpose |
+|---|---|
+| `POST /agent/chat` | `{conversation_id?, message}` returns an SSE stream: `token`, `tool_start`, `tool_end`, `cart`, `preview`, `order`, `error`, `done` |
+| `POST /agent/confirm` | `{conversation_id}`; the button. Uses the stored preview |
+| `GET /agent/conversations/{id}` | Restore after a refresh |
+
+## 4. Connecting a client
+
+To be verified and documented with exact steps at milestones 4 and 8: MCP Inspector, Claude Desktop, Cursor. Claude's custom connectors accept a fixed bearer token in a request header. ChatGPT's support for that is **unconfirmed** and may need OAuth.

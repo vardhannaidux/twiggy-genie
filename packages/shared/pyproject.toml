@@ -1,0 +1,13 @@
+[project]
+name = "twiggy-shared"
+version = "0.1.0"
+description = "Vocabulary shared by every Twiggy Genie service"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/twiggy_shared"]
