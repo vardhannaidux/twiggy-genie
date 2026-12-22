@@ -43,3 +43,5 @@ class ConversationState(BaseModel):
     dishes: dict[str, SeenDish] = {}
     last_order_id: str | None = None
     language: str = "English"
+    # The AI could not answer the last message, so nothing the user asked for in it was done.
+    last_turn_failed: bool = False

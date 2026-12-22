@@ -25,3 +25,23 @@ def test_allergy_told_after_the_preview_stops_the_button(chat: Chat, scripted_mo
     chat.say("Wait, I am allergic to peanuts")
     chat.confirm()
     assert chat.orders() == []
+
+
+def test_allergy_in_chat_blocks_the_cart_panel(chat: Chat, scripted_model: ScriptedModel) -> None:  # noqa: F811
+    """The panel disables its own Review button when a dish has unsafe_reasons."""
+    chat.http.post("/api/cart/items", json={"dish_id": PEANUT_DISH})
+    chat.http.post("/api/cart/items", json={"dish_id": CHEAP_VEG})
+    scripted_model.will("Noted.")
+    events = chat.say("I am allergic to peanuts")
+    carts = [data for name, data in events if name == "cart"]
+    reasons = {item["dish_id"]: item["unsafe_reasons"] for item in carts[0]["items"]}
+    assert "peanut" in " ".join(reasons[PEANUT_DISH]) and reasons[CHEAP_VEG] == []
+    said = "".join(data["text"] for name, data in events if name == "text")
+    assert said.startswith("Noted.") and "Save it in your profile" in said
+
+
+def test_no_reminder_without_a_new_allergy(chat: Chat, scripted_model: ScriptedModel) -> None:  # noqa: F811
+    scripted_model.will("Hi!", "Sure.", "Still noted.")
+    for message in ("hello", "I am allergic to peanuts", "remember, I am allergic to peanuts"):
+        events = chat.say(message)
+    assert "profile" not in "".join(data["text"] for name, data in events if name == "text")

@@ -1,5 +1,12 @@
 import pytest
-from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes, named_restaurant, reply_language
+from genie_agent.intent import (
+    agrees,
+    asks_to_cancel,
+    claims_an_order,
+    is_clear_yes,
+    named_restaurant,
+    reply_language,
+)
 from genie_agent.limits import Limits
 from twiggy_shared.vocabulary import Diet
 
@@ -160,3 +167,22 @@ def test_looser_yes_and_cancelling() -> None:
     assert agrees("ok 340 is fine") and agrees("yes")
     assert not agrees("ok but cheaper") and not agrees("no") and not agrees("find another")
     assert asks_to_cancel("please cancel my order") and not asks_to_cancel("where is my order")
+
+
+@pytest.mark.parametrize(
+    ("text", "claims"),
+    [
+        ("Great! Your order for 1 × Masala Dosa (Regular) from Spice House 64 is confirmed.", True),
+        ("Done! I've placed your order.", True),
+        ("Your order is on its way and will arrive in 20 minutes.", True),
+        ("Aapka order confirm ho gaya hai.", True),
+        ("Your order has not been placed yet.", False),
+        ("Once your order is confirmed, it takes 20 minutes.", False),
+        ("Is your order confirmed?", False),
+        ("Dal Makhani from Tadka Co 57 is ₹231. Would you like to order it?", False),
+        ("It will arrive in about 35 minutes. Shall I place the order?", False),
+        ("I can't place an order without your confirmation.", False),
+    ],
+)
+def test_order_claims(text: str, claims: bool) -> None:
+    assert claims_an_order(text) is claims

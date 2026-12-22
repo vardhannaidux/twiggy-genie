@@ -6,6 +6,7 @@ ORDERED: code, never the AI, has called place_order.
 """
 
 import logging
+import re
 import time
 from collections.abc import AsyncIterator, Sequence
 from datetime import datetime
@@ -14,7 +15,14 @@ from zoneinfo import ZoneInfo
 
 from genie_agent import gate, prompts, views
 from genie_agent.events import Event
-from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes, named_restaurant, reply_language
+from genie_agent.intent import (
+    agrees,
+    asks_to_cancel,
+    claims_an_order,
+    is_clear_yes,
+    named_restaurant,
+    reply_language,
+)
 from genie_agent.llm.base import (
     AssistantMessage,
     LanguageModel,
@@ -61,6 +69,8 @@ class Turn:
         self._tools = [tool for tool in tools if tool.name not in gate.HIDDEN_TOOLS]
         self._previewed = False
         self._may_cancel = False
+        # Set when a tool showed a real order in this turn, so the AI may talk about it.
+        self._saw_order = False
         self._swap: Swap | None = None
         self._restaurant: str | None = None
         self.usage: list[Usage] = []
@@ -75,6 +85,12 @@ class Turn:
             async for event in self._place(state.pending):
                 yield event
             return
+        failed_before, state.last_turn_failed = state.last_turn_failed, False
+        if state.pending and failed_before and is_clear_yes(text):
+            # A change such as "make it two" may have been lost, so they must see what they agree to.
+            async for event in self._preview_again("Your last message was lost. Please check the order."):
+                yield event
+            return
         if state.pending:
             state.pending.typed_yes_counts = False
         if state.offered_limits and agrees(text):
@@ -85,12 +101,16 @@ class Turn:
         if state.limits != before:
             # "Wait, I am allergic to peanuts" after a preview. The Confirm button must stop working too.
             state.pending = None
+        food_rules_changed = (before.diet, before.avoid) != (state.limits.diet, state.limits.avoid)
         # "Cancel my order" then "yes" to the AI's question also counts.
         self._may_cancel = asks_to_cancel(text) or (
             is_clear_yes(text) and any(asks_to_cancel(p) for p in previous)
         )
-        async for event in self._think(text):
+        async for event in self._think(text, food_rules_changed):
             yield event
+        new = [a for a in state.limits.avoid if a not in before.avoid and a not in self._profile["allergens"]]
+        if new and re.search("allerg", text, re.IGNORECASE):
+            yield self._add(views.save_allergy_text(new, state.language))
 
     async def confirm(self) -> AsyncIterator[Event]:
         """The Confirm button."""
@@ -102,18 +122,24 @@ class Turn:
         async for event in self._place(pending):
             yield event
 
-    async def _think(self, text: str) -> AsyncIterator[Event]:
+    async def _think(self, text: str, food_rules_changed: bool) -> AsyncIterator[Event]:
         cart = await self._session.call("view_cart", {})
         if not cart.ok:
             yield self._say("I could not reach the ordering service. Please try again in a moment.")
             return
         await self._learn_dishes(cart.data)
+        if food_rules_changed and cart.data["items"]:
+            yield Event("cart", gate.flag_cart(cart.data, self._state))
         self._restaurant = named_restaurant(text)
         self._swap = find_swap(text, cart.data["items"], self._state.dishes)
         try:
             while self.tool_calls < MAX_TOOL_CALLS:
                 system = prompts.system_prompt(
-                    self._profile, cart.data, self._state, self._usual, datetime.now(INDIA)
+                    self._profile,
+                    gate.flag_cart(cart.data, self._state),
+                    self._state,
+                    self._usual,
+                    datetime.now(INDIA),
                 )
                 reply: Reply | None = None
                 async for part in self._model.stream(Prompt(system, self._recent(), self._tools)):
@@ -126,8 +152,19 @@ class Turn:
                 if reply is None:
                     raise ModelUnavailableError
                 self.usage.append(reply.usage)
+                # After an order and with an empty cart, "it is on its way" can be about that order.
+                may_mention = self._saw_order or (self._state.last_order_id and not cart.data["items"])
+                untrue = claims_an_order(reply.message.text) and not may_mention
+                if untrue:
+                    yield Event("text_reset", {})
+                    reply.message.text = ""
                 if not reply.message.tool_calls:
-                    if reply.message.text:
+                    if untrue and cart.data["items"]:
+                        async for event in self._preview_again("This has not been ordered yet."):
+                            yield event
+                    elif untrue:
+                        yield self._say("Nothing has been ordered in this chat yet. What would you like?")
+                    elif reply.message.text:
                         self._state.messages.append(reply.message)
                     else:
                         yield self._say("Sorry, I did not get that. Could you say it another way?")
@@ -146,6 +183,7 @@ class Turn:
         except ModelUnavailableError:
             message = "The AI is busy right now. Please try again in a minute. Your cart is safe."
             self._state.messages.append(AssistantMessage(text=message))
+            self._state.last_turn_failed = True
             yield Event("error", {"code": "MODEL_BUSY", "message": message})
 
     async def _learn_dishes(self, cart: dict[str, Any]) -> None:
@@ -199,10 +237,11 @@ class Turn:
             },
         )
         if outcome.ok and call.name in {"add_to_cart", "view_cart"}:
-            yield Event("cart", outcome.data)
+            yield Event("cart", gate.flag_cart(outcome.data, self._state))
         elif outcome.ok and call.name == "preview_order":
             yield Event("preview", views.public_preview(outcome.data))
         elif outcome.ok and call.name in {"track_order", "cancel_order"}:
+            self._saw_order = True
             yield Event("order", outcome.data)
 
     def _apply(self, tool: str, data: dict[str, Any]) -> None:
@@ -277,7 +316,9 @@ class Turn:
         else:
             yield self._say(f"I could not place the order. {outcome.data['message']}")
 
-    async def _preview_again(self) -> AsyncIterator[Event]:
+    async def _preview_again(
+        self, why: str = "That preview is out of date, so I made a new one."
+    ) -> AsyncIterator[Event]:
         """The preview was too old or the cart changed, so the user must see the order again."""
         outcome = await self._session.call("preview_order", {})
         if not outcome.ok:
@@ -291,7 +332,15 @@ class Turn:
             return
         preview = views.public_preview(outcome.data)
         yield Event("preview", preview)
-        yield self._say(f"That preview is out of date, so I made a new one.\n\n{views.preview_text(preview)}")
+        yield self._say(f"{why}\n\n{views.preview_text(preview)}")
+
+    def _add(self, text: str) -> Event:
+        """A closing line in the same message as the answer."""
+        last = self._state.messages[-1]
+        if not isinstance(last, AssistantMessage) or last.tool_calls:
+            return self._say(text)
+        last.text += f"\n\n{text}"
+        return Event("text", {"text": f"\n\n{text}"})
 
     def _say(self, text: str) -> Event:
         """Text written by code rather than the AI."""

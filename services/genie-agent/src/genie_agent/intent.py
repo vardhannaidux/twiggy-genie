@@ -23,6 +23,30 @@ _HINGLISH = re.compile(
 )
 
 
+# An AI once answered a yes with "Your order is confirmed" although nothing was ordered.
+_ORDER_CLAIM = re.compile(
+    r"\border\b.{0,150}?\b(?:is|was|been|are)\s+(?:now\s+|all\s+|successfully\s+)*"
+    r"(?:placed|confirmed|complete|on (?:its|the) way|being prepared)\b"
+    r"|\border (?:placed|confirmed)\b"
+    r"|\b(?:i have|i've|i) (?:just |now |successfully )*(?:placed|confirmed) (?:your|the|an) order\b"
+    r"|\border\b.{0,60}?\b(?:ho gaya|ho chuka|kar diya|ho gayi|kar di)\b",
+    re.IGNORECASE,
+)
+_NOT_A_CLAIM = re.compile(
+    r"\b(?:not|no|nothing|never|cannot|once|until|unless|after|before|when|if|nahi|nahin|agar)\b|n't\b",
+    re.IGNORECASE,
+)
+
+
+def claims_an_order(text: str) -> bool:
+    """True if the text says an order was placed. Only code may say that."""
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", text.replace("\u2019", "'"))
+    return any(
+        _ORDER_CLAIM.search(s) and not _NOT_A_CLAIM.search(s) and not s.rstrip().endswith("?")
+        for s in sentences
+    )
+
+
 # "from Spice House 7". Every restaurant name ends in a number.
 _FROM_RESTAURANT = re.compile(
     r"\b(?:from|at)\s+((?:(?!under\b|below\b|within\b|for\b|in\b|max\b|with\b|and\b)[a-z']+\s+){1,4}\d+)\b",

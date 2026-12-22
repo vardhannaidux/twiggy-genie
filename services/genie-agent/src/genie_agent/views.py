@@ -4,6 +4,7 @@ Order summaries are written here, from the server's own numbers, so the AI
 cannot misstate a price before the user agrees to it.
 """
 
+from collections.abc import Sequence
 from typing import Any
 
 _DISH_FIELDS = ("id", "name", "price", "veg_type", "spice_level", "allergens", "rating", "eta_minutes")
@@ -75,6 +76,15 @@ def preview_text(preview: dict[str, Any]) -> str:
         f"**Total: ₹{preview['total']}**\n\nDelivery to: {preview['delivery_address']}{eta}"
         f"{_notes(preview['notices'])}\n\nShall I place it? Press Confirm or reply yes."
     )
+
+
+def save_allergy_text(allergens: Sequence[str], language: str) -> str:
+    names = ", ".join(name.replace("_", " ") for name in allergens)
+    if language.startswith("Hinglish"):
+        return (
+            f"Is chat mein {names} avoid karunga. Ise apni profile mein save karein, taaki har jagah lagu ho."
+        )
+    return f"I will avoid {names} in this chat. Save it in your profile so that it applies everywhere."
 
 
 def reconfirm_text(result: dict[str, Any]) -> str:

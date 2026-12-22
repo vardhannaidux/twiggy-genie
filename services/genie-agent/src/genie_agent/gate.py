@@ -120,6 +120,18 @@ def mark_conflicts(menu: dict[str, Any], limits: Limits) -> None:
             dish["unsafe_reasons"] = [*dish["unsafe_reasons"], *reasons]
 
 
+def flag_cart(cart: dict[str, Any], state: ConversationState) -> dict[str, Any]:
+    """The cart, with dishes that break the chat's limits marked like the server marks the profile's.
+    The website then blocks its own Review button, which does not go through the chat."""
+    items = []
+    for item in cart["items"]:
+        dish = state.dishes.get(item["dish_id"])
+        reasons = state.limits.conflicts(dish.veg_type, dish.jain_friendly, dish.allergens) if dish else []
+        known = item["unsafe_reasons"]
+        items.append(item | {"unsafe_reasons": [*known, *(r for r in reasons if r not in known)]})
+    return cart | {"items": items}
+
+
 def hide_non_swaps(tool: str, data: dict[str, Any], swap: Swap | None) -> None:
     """While swapping, show the AI only dishes that can replace the old one."""
     if swap is None:
