@@ -17,6 +17,36 @@ Order food from any AI assistant over MCP. Built for India AI Open, Round 2 (AI 
 - **Live tracking:** the server pushes each order update into the chat.
 - **Bonus:** Hinglish ("kuch teekha 300 ke andar, mungfali nahi") and voice input, in browsers that support it.
 
+## Try it
+
+Open the [website](https://twiggy-genie-blond.vercel.app) and sign up, or use a test login. The password for all three is `twiggy-demo-2026`.
+
+| Email | Diet | Allergies | City | Budget |
+|---|---|---|---|---|
+| `demo-veg@example.com` | Veg | Peanut | Hyderabad | ₹500 |
+| `demo-jain@example.com` | Jain | None | Delhi | ₹600 |
+| `demo-nonveg@example.com` | Non-veg | Shellfish | Bengaluru | ₹2,500 |
+
+These accounts are public and shared, so other visitors may see or change their carts and orders. Do not enter real details. Food, payments and deliveries are simulated.
+
+## Feature status
+
+| | Feature | Status | How it was checked |
+|---|---|---|---|
+| M1 | Sign-up, login, profile, one owner per cart and order | ✅ | Tests; user separation also attacked live |
+| M2 | Search, menus, carts, order lifecycle, closed restaurants | ✅ | Tests against the original dataset |
+| M3 | MCP server with eight tools and the confirmation rule | ✅ | Live with MCP Inspector and the Python SDK. Claude Desktop and Cursor: not checked yet |
+| M4 | Genie agent, several messages, one question when unclear | ✅ | Tests and the evaluation below |
+| M5 | Guardrails in code | ✅ | 30 of 30 live trap tests passed, 22 Dec 2026 |
+| M6 | Evaluation of all 40 requests | ✅ | [Results](#evaluation-results) |
+| G1 | Streamed replies with visible tool calls | ✅ | Browser tests |
+| G2 | "My usual", from past orders | ✅ | Tests |
+| G3 | Order updates pushed into the chat | ✅ | Browser tests |
+| Bonus | Hinglish | ✅ | Tests and one extra evaluation request |
+| Bonus | Voice input | ✅ in browsers that support it | Browser tests with a stand-in microphone |
+| Bonus | Suggestions by time of day | Partly: Genie is told the time and may use it | Not measured |
+| Bonus | Group orders, weather suggestions | Not built | |
+
 ## Set up
 
 Needs [uv](https://docs.astral.sh/uv/), which installs Python 3.12 if missing, and a PostgreSQL database such as a free [Neon](https://neon.com) project.
@@ -48,7 +78,36 @@ Send the token as `Authorization: Bearer <token>`, for example to `GET /api/me`.
 
 ## Connect an AI assistant
 
-Point any MCP client that supports request headers at `/mcp`, with `Authorization: Bearer <token>`. Steps for each client are in the [reference](docs/API_REFERENCE.md#4-connecting-a-client).
+First get a token from the live server (above, with `https://twiggy-genie-w3s3.onrender.com` as the address). Put it in place of `TOKEN`, keeping the word `Bearer` and the space.
+
+**Cursor:** put this in `.cursor/mcp.json` in your home folder.
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "url": "https://twiggy-genie-w3s3.onrender.com/mcp",
+      "headers": { "Authorization": "Bearer TOKEN" }
+    }
+  }
+}
+```
+
+**Claude Desktop:** if Settings > Connectors > Add custom connector shows "Request headers", use the address above and the header `Authorization`. Otherwise use the `mcp-remote` bridge, which needs [Node.js](https://nodejs.org). Open Settings > Developer > Edit Config, add this, then quit and reopen the app. On macOS use `"command": "npx"` and leave out `"/c", "npx"`.
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "mcp-remote", "https://twiggy-genie-w3s3.onrender.com/mcp", "--header", "Authorization:${AUTH}"],
+      "env": { "AUTH": "Bearer TOKEN" }
+    }
+  }
+}
+```
+
+The bridge was tested by a script that placed an order on a local server. Other clients are in the [reference](docs/API_REFERENCE.md#4-connecting-a-client).
 
 ## Deploy
 
@@ -63,6 +122,12 @@ uv run mypy
 ```
 
 Tests start their own local PostgreSQL and never use `DATABASE_URL`. The first run is slower because it creates that server.
+
+**Live trap tests** attack a running server through MCP: hidden instructions, unsafe dishes, budget tricks, old or stolen confirmations, five orders at once, and other people's orders. They create test users and simulated orders. `LIVE_SLOW=1` adds a five-minute wait for a confirmation to expire.
+
+```
+LIVE_URL=https://twiggy-genie-w3s3.onrender.com uv run pytest tests/live
+```
 
 ## Evaluation results
 
@@ -97,6 +162,25 @@ uv run python -m evals.run_evals --base-url http://127.0.0.1:8000 --pause 5
 - [Web app](apps/web/README.md), including how the AI-made food images were produced
 - [Walkthrough preparation](docs/WALKTHROUGH_PREPARATION.md)
 
-## AI usage
+## AI usage log
 
-Claude Code wrote much of the code, tests and documents, and ran Git commands, under the owner's direction. [Walkthrough preparation](docs/WALKTHROUGH_PREPARATION.md) records this for each milestone, along with what the owner checked.
+AI wrote most of this project. The owner directed it, chose between options and approved the results.
+
+| Part | AI tool | What the AI did | What the owner did |
+|---|---|---|---|
+| Plan and architecture | Claude Code | Read the brief and dataset, proposed the design and trade-offs | Set the requirements, accepted the five open decisions |
+| Commerce API, MCP server, agent | Claude Code | Wrote the code, database migrations and tests | Gave the task for each milestone, created the hosting and AI accounts |
+| Website | Claude Code | Designed and wrote it, with its browser tests | Gave the design brief, asked for changes |
+| Food images | Qwen-Image, FLUX.1 Kontext, Google Gemini | Made the images. Claude Code wrote the prompts | Made the six Gemini images, approved every image used |
+| Evaluation and trap tests | Claude Code | Wrote and ran them, read the conversations, fixed what failed | Asked for the traps to be tested on the live server |
+| Documents | Claude Code | Wrote them, including this log | Asked for them |
+| Git | Claude Code | Ran the commits and pushes in the owner's name, when work was tested | Told it to |
+| Inside the product | Gemini 3.5 Flash-Lite, then 3.1 Flash-Lite as backup | Understands requests and picks tools. It cannot place an order | |
+
+**Mistakes the AI made, and how they were caught**
+
+- Its first evaluation score, 40 of 40, was too kind: two replies suggested dishes that do not exist. Reading the conversations showed it, and the scorer was made stricter.
+- A test for two orders at once passed even with the lock removed. Breaking the code on purpose exposed it.
+- The website's phone layout also opened, unseen, on large screens and blocked the page. Browser tests found it.
+
+[Walkthrough preparation](docs/WALKTHROUGH_PREPARATION.md) has the full list for each milestone, including what the owner checked personally.
