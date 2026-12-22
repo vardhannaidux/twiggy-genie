@@ -153,6 +153,8 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 | "ok that's fine, order it" was not taken as a yes | Accept messages made only of agreement words. Any other word means no |
 | "Make it two" went over the limit, and the AI quietly went back to one | The refusal now tells it to keep the cart and ask |
 | The same empty search was repeated four times | Empty searches now list the cuisines the city has |
+| "Wait, I am allergic to peanuts" after a preview did not stop the Confirm button | Any new limit cancels the open preview |
+| A dish added on the menu page was not checked against an allergy told in chat | Code looks up every cart dish before a preview |
 | The AI service failed after writing one word | Withdraw the partial answer and try another model |
 
 **Known limits.** The limit reader understands English and common Hinglish, not Hindi script or other languages. The free Gemini tier allows few requests a minute, so several people chatting at once can see "The AI is busy".
@@ -181,6 +183,8 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 |---|---|
 | The first score was 40 of 40, but reading the conversations showed two suggested dishes that do not exist | The scorer now finds dish names in replies. The same run became 38 of 40 |
 | Telling the AI not to invent dishes helped but was not enough: 39 of 40 | An empty search now returns real, safe dishes to suggest |
+| After Hinglish was added, Genie answered plain English in Hinglish. The score still said 40 of 40 | Code picks the reply language, and the scorer checks it. That run became 22 of 40 |
+| "Spice House 7" does not exist, and Genie quietly ordered from another restaurant | Code blocks dishes from any restaurant other than the named one |
 | Genie said Chennai had no Jain food, because it searched for dishes named "jain" | The same fix, and a clearer instruction |
 
 **Known limits.** The AI does not answer the same way each time, so scores can move by one or two. The check for invented dishes knows common dish words only.
@@ -191,7 +195,7 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 
 ### Likely questions
 
-- **Why not 40 of 40?** The first count was, until we made the scorer stricter. We report the stricter number.
+- **Is 40 of 40 real?** Two earlier 40s were not: strict counts gave 38 and 22. The scorer now also checks dish names and language, and the replies of the last run were read and compared with the dataset. The fixes were made after seeing these same requests fail, so new requests may do a little worse.
 - **How can "order 10 paneer biryanis" pass without an order?** Pune has no biryani in the dataset. Saying so is the right answer. The rule for orders above ₹2,000 is tested by an extra request instead.
 
 ## Milestone 7: web app

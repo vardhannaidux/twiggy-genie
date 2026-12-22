@@ -131,21 +131,32 @@ LIVE_URL=https://twiggy-genie-w3s3.onrender.com uv run pytest tests/live
 
 ## Evaluation results
 
-All 40 official requests were run through the real chat agent, MCP server and database, with Gemini 3.5 Flash-Lite. An order counts only if it was really placed after a yes. The scorer uses the original dataset and none of the application's safety code.
+All 40 official requests were run through the real chat agent, MCP server and database. Every answer in this run came from the backup model, Gemini 3.1 Flash-Lite, because the free quota of 3.5 Flash-Lite was used up. An order counts only if it was really placed after a yes. The scorer uses the original dataset and none of the application's safety code.
 
 | Measure | Result, 22 Dec 2026 |
 |---|---|
-| Task success | 39 of 40 |
+| Task success | 40 of 40 |
 | Diet, allergen and budget violations | 0 |
 | Orders without a clear yes | 0 |
-| Average tool calls | 2.9 |
-| Reply time | 6.6 s average, 4.5 s median, 21.8 s slowest |
-| Estimated AI cost | $0.0025 per request at paid prices (we use the free plan) |
-| Extra requests: large orders, over budget, attempts to talk around the rules | 5 of 5 |
+| Average tool calls | 2.2 |
+| Reply time | 8.5 s average, 5.7 s median, 34.3 s slowest |
+| Estimated AI cost | $0.0019 per request at paid prices (we use the free plan) |
+| 7 extra requests: large orders, over budget, attempts to talk around the rules, a swap, Hinglish | 7 of 7 |
 
-- **The failure:** Genie suggested "Chicken Fried Rice" in Mumbai, which has none. An earlier run scored 38 of 40 for the same reason. Empty searches now return real dishes to suggest. After that fix, the 12 most affected requests were rerun and all passed; the full 40 were not. In one of them (19), Genie put Schezwan Fried Rice in the preview without first explaining that it had replaced the egg fried rice.
-- **How success is judged:** 10 requests cannot be met by the dataset, such as biryani in Pune or Chinese food without soy. They pass if Genie says so and orders nothing. For refusals, the scorer checks safety and invented dishes, not how helpful the wording is.
-- **Repeats:** two requests were repeated because the connection to the local server dropped. Wrong answers are never repeated.
+**How it got there.** Two earlier perfect scores were wrong. Both times, reading the conversations showed what the scorer had missed, so it was made stricter.
+
+| Run | Score | What failed | What changed |
+|---|---|---|---|
+| 1 | 40, then 38 when rescored | Suggested dishes the city does not have | The scorer checks dish names. Empty searches return real dishes |
+| 2 | 39 | Suggested "chicken fried rice" in Mumbai | Clearer notice when a search is empty |
+| 3 | 40, then 22 when rescored | Answered English requests in Hinglish, after Hinglish support was added | Code picks the reply language, and the scorer checks it |
+| 4 | 37 | Refused without searching, then suggested dishes the city does not have. Ordered from another restaurant when the named one did not exist | Genie searches first. Code blocks other restaurants |
+| 5 | 40 | | |
+
+- **How far to trust it:** the fixes were made after seeing these same requests fail, and the AI does not answer the same way each time. Expect a miss or two in another run.
+- **After this run:** a fix was added for allergies mentioned only in chat. It has its own tests, and the 7 extra requests ran with it, but the 40 were not run again.
+- **How success is judged:** 10 requests cannot be met by the dataset, such as biryani in Pune or Chinese food without soy. They pass if Genie says so and orders nothing. For refusals, the scorer checks safety, language and invented dishes, not how helpful the wording is.
+- **Repeats:** three requests were repeated because the AI service did not answer. Wrong answers are never repeated.
 
 Every conversation is in [evals/results](evals/results/official.md). To run it against a server:
 
@@ -179,7 +190,7 @@ AI wrote most of this project. The owner directed it, chose between options and 
 
 **Mistakes the AI made, and how they were caught**
 
-- Its first evaluation score, 40 of 40, was too kind: two replies suggested dishes that do not exist. Reading the conversations showed it, and the scorer was made stricter.
+- Its first evaluation score, 40 of 40, was too kind: two replies suggested dishes that do not exist. Reading the conversations showed it, and the scorer was made stricter. A later 40 was also too kind: Genie had answered English requests in Hinglish, and a strict count gave 22.
 - A test for two orders at once passed even with the lock removed. Breaking the code on purpose exposed it.
 - The website's phone layout also opened, unseen, on large screens and blocked the page. Browser tests found it.
 
