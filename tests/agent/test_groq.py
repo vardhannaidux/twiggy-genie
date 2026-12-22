@@ -62,7 +62,7 @@ def groq(chunks: list[Any], status: int = 200, done: bool = True) -> tuple[list[
         lines = [f"data: {json.dumps(chunk)}\n\n" for chunk in chunks] + ["data: [DONE]\n\n"] * done
         return httpx2.Response(status, text="".join(lines))
 
-    return run(GroqModel("key", "m", 5, httpx2.MockTransport(answer))), sent
+    return run(GroqModel("key", ["m"], 5, httpx2.MockTransport(answer))), sent
 
 
 def test_history_and_tool_calls_are_translated() -> None:
@@ -103,6 +103,26 @@ def test_a_broken_answer_is_withdrawn(chunks: list[Any], done: bool) -> None:
     assert events[:2] == [TextDelta("Wh"), Restart()]
     assert isinstance(events[2], ModelUnavailableError)
     assert len(events) == 3
+
+
+@pytest.mark.parametrize(
+    ("wait", "answers", "asked"),
+    [("0", 1, ["m1", "m2", "m1"]), ("600", 0, ["m1", "m2"]), (None, 0, ["m1", "m2"])],
+)
+def test_a_short_wait_is_worth_it_and_a_long_one_is_not(
+    wait: str | None, answers: int, asked: list[str]
+) -> None:
+    seen: list[str] = []
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        seen.append(json.loads(request.content)["model"])
+        if len(seen) <= 2:
+            return httpx2.Response(429, headers={"retry-after": wait} if wait else {})
+        return httpx2.Response(200, text=f"data: {json.dumps(delta(content='hi'))}\n\ndata: [DONE]\n\n")
+
+    events = run(GroqModel("key", ["m1", "m2"], 5, httpx2.MockTransport(answer)))
+    assert seen == asked
+    assert sum(isinstance(e, Reply) for e in events) == answers
 
 
 class Fake:

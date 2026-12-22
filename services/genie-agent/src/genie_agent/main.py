@@ -87,7 +87,7 @@ class Services:
             has_backup = settings.groq_api_key is not None
             models.append(GeminiModel(key.get_secret_value(), settings.models, wait, has_backup))
         if key := settings.groq_api_key:
-            models.append(GroqModel(key.get_secret_value(), settings.groq_model, wait))
+            models.append(GroqModel(key.get_secret_value(), settings.backup_models, wait))
         return WithBackup(models) if models else None
 
     async def close(self) -> None:

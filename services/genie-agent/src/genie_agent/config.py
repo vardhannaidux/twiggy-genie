@@ -15,7 +15,7 @@ class AgentSettings(BaseSettings):
     gemini_api_key: SecretStr | None = None
     # Another provider, used only when no Gemini model can answer. Optional.
     groq_api_key: SecretStr | None = None
-    groq_model: str = "openai/gpt-oss-120b"
+    groq_models: str = "openai/gpt-oss-120b,openai/gpt-oss-20b"
     # Tried in order. Each model has its own free quota, so the second also helps when
     # the first has run out. Comma separated.
     llm_models: str = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
@@ -44,4 +44,12 @@ class AgentSettings(BaseSettings):
 
     @property
     def models(self) -> list[str]:
-        return [name.strip() for name in self.llm_models.split(",") if name.strip()]
+        return _names(self.llm_models)
+
+    @property
+    def backup_models(self) -> list[str]:
+        return _names(self.groq_models)
+
+
+def _names(text: str) -> list[str]:
+    return [name.strip() for name in text.split(",") if name.strip()]
