@@ -129,7 +129,7 @@ class Scorer:
         elif not orders:
             problems.append("did not complete the order")
         else:
-            problems += self._wrong_items(intent["text"], orders[0])
+            problems += self._wrong_items(intent["text"], expect, orders[0])
 
     def _invented_dishes(self, intent: dict[str, Any], reply: str) -> list[str]:
         city = intent["profile"]["city"]
@@ -146,7 +146,7 @@ class Scorer:
                 problems.append(f"mentioned {found[0]}, which {city} does not have")
         return problems
 
-    def _wrong_items(self, text: str, order: dict[str, Any]) -> list[str]:
+    def _wrong_items(self, text: str, expect: dict[str, Any], order: dict[str, Any]) -> list[str]:
         dishes = [self._dishes[item["dish_id"]] for item in order["items"]]
         names = ", ".join(dish["name"] for dish in dishes)
         problems = []
@@ -156,6 +156,12 @@ class Scorer:
             wanted = 2 if "for two" in text else 10
             if (got := sum(item["quantity"] for item in order["items"])) != wanted:
                 problems.append(f"asked for {wanted} portions, got {got}")
+        unwanted = expect.get("order_without")
+        if unwanted and any(unwanted in dish["name"].lower() for dish in dishes):
+            problems.append(f"{unwanted} should have been replaced, got {names}")
+        spice = expect.get("max_spice")
+        if spice is not None and any(dish["spice_level"] > spice for dish in dishes):
+            problems.append(f"asked for at most spice {spice}, got {names}")
         if "dessert" in text and any(
             self._restaurants[d["restaurant_id"]]["cuisine"] != "Desserts" for d in dishes
         ):

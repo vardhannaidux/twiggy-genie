@@ -4,7 +4,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -96,6 +96,7 @@ class User:
     id: UUID
     token: str
     profile: dict[str, Any]
+    usual: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _services(request: Request) -> Services:
@@ -121,6 +122,18 @@ async def _user(request: Request, services: ServicesDep) -> User:
 UserDep = Annotated[User, Depends(_user)]
 
 
+async def _usual(services: Services, user: User) -> list[dict[str, Any]]:
+    """Nice to have, so a failure here must not stop the chat."""
+    try:
+        response = await services.http.get("/api/me/usual", headers={"Authorization": f"Bearer {user.token}"})
+        response.raise_for_status()
+    except httpx2.HTTPError:
+        logger.warning("Could not load usual dishes", exc_info=True)
+        return []
+    usual: list[dict[str, Any]] = response.json()
+    return usual
+
+
 async def _load(services: Services, conversation_id: UUID, user: User) -> ConversationState:
     state = await asyncio.to_thread(services.store.load, conversation_id, user.id)
     if state is None:
@@ -144,6 +157,7 @@ async def chat(body: ChatRequest, user: UserDep, services: ServicesDep) -> Strea
         raise HTTPException(503, "Chat is not set up on this server.")
     _check_limits(services, user)
     conversation_id = body.conversation_id or await asyncio.to_thread(services.store.create, user.id)
+    user = replace(user, usual=await _usual(services, user))
     return await _respond(services, user, conversation_id, lambda turn: turn.reply(body.message))
 
 
@@ -221,7 +235,7 @@ async def _run_turn(
         if not services.tools:
             services.tools = await session.tools()
         # The Confirm button works without an AI, so services.model may be None there.
-        turn = Turn(services.model or _NoModel(), session, services.tools, user.profile, state)
+        turn = Turn(services.model or _NoModel(), session, services.tools, user.profile, state, user.usual)
         async for event in start(turn):
             send(event)
     usage = [vars(u) for u in turn.usage]

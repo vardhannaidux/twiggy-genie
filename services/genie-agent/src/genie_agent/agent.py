@@ -8,7 +8,9 @@ ORDERED: code, never the AI, has called place_order.
 import logging
 import time
 from collections.abc import AsyncIterator, Sequence
+from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from genie_agent import gate, prompts, views
 from genie_agent.events import Event
@@ -30,9 +32,11 @@ from genie_agent.llm.base import (
 )
 from genie_agent.mcp_session import McpSession, ToolOutcome
 from genie_agent.state import ConversationState, PendingOrder
+from genie_agent.swap import Swap, find_swap
 
 logger = logging.getLogger(__name__)
 
+INDIA = ZoneInfo("Asia/Kolkata")
 MAX_TOOL_CALLS = 10
 # The AI sees this many recent user messages. Limits, cart and orders are kept separately.
 REMEMBERED_TURNS = 10
@@ -49,11 +53,15 @@ class Turn:
         tools: Sequence[ToolSpec],
         profile: dict[str, Any],
         state: ConversationState,
+        usual: Sequence[dict[str, Any]] = (),
     ) -> None:
         self._model, self._session, self._profile, self._state = model, session, profile, state
+        self._usual = usual
+        gate.remember_usual(usual, state)
         self._tools = [tool for tool in tools if tool.name not in gate.HIDDEN_TOOLS]
         self._previewed = False
         self._may_cancel = False
+        self._swap: Swap | None = None
         self.usage: list[Usage] = []
         self.tool_calls = 0
 
@@ -75,7 +83,7 @@ class Turn:
         self._may_cancel = asks_to_cancel(text) or (
             is_clear_yes(text) and any(asks_to_cancel(p) for p in previous)
         )
-        async for event in self._think():
+        async for event in self._think(text):
             yield event
 
     async def confirm(self) -> AsyncIterator[Event]:
@@ -88,14 +96,17 @@ class Turn:
         async for event in self._place(pending):
             yield event
 
-    async def _think(self) -> AsyncIterator[Event]:
+    async def _think(self, text: str) -> AsyncIterator[Event]:
         cart = await self._session.call("view_cart", {})
         if not cart.ok:
             yield self._say("I could not reach the ordering service. Please try again in a moment.")
             return
+        self._swap = find_swap(text, cart.data["items"], self._state.dishes)
         try:
             while self.tool_calls < MAX_TOOL_CALLS:
-                system = prompts.system_prompt(self._profile, cart.data, self._state)
+                system = prompts.system_prompt(
+                    self._profile, cart.data, self._state, self._usual, datetime.now(INDIA)
+                )
                 reply: Reply | None = None
                 async for part in self._model.stream(Prompt(system, self._recent(), self._tools)):
                     if isinstance(part, TextDelta):
@@ -141,7 +152,7 @@ class Turn:
         blocked: gate.Blocked | None = None
         arguments = call.arguments
         try:
-            arguments = gate.checked_arguments(call, self._state, self._may_cancel)
+            arguments = gate.checked_arguments(call, self._state, self._may_cancel, self._swap)
         except gate.Blocked as error:
             blocked = error
         yield Event("tool_start", {"id": call.id, "name": call.name, "arguments": arguments})
@@ -179,10 +190,14 @@ class Turn:
         gate.remember_dishes(tool, data, self._state)
         if tool == "get_menu":
             gate.mark_conflicts(data, self._state.limits)
+            gate.hide_non_swaps(tool, data, self._swap)
+        elif tool == "search_restaurants":
+            gate.hide_non_swaps(tool, data, self._swap)
         elif tool == "add_to_cart":
             # The preview no longer matches the cart.
             self._state.pending = None
             self._previewed = False
+            self._state.offered_limits = gate.higher_total(data["total"], self._state.limits)
         elif tool == "preview_order":
             gate.check_preview(data, self._state)
             self._wait_for_yes(data["confirmation_id"], data["expires_at"], views.public_preview(data))

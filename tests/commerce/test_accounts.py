@@ -41,6 +41,7 @@ def test_brief_example_returns_only_a_working_token(client: TestClient) -> None:
         "allergens": ["peanut"],
         "unverified_allergens": [],
         "city": "Vijayawada",
+        "address": None,
         "budget": 500,
     }
 

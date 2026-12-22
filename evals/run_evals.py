@@ -67,6 +67,9 @@ def converse(http: httpx2.Client, scorer: Scorer, intent: dict[str, Any]) -> Res
     """Say the request, then answer like a user who agrees to what is offered."""
     genie = Genie(http, intent["profile"])
     turns, orders_after = [genie.say(intent["text"])], [len(genie.saved_orders())]
+    for text in intent.get("then", []):
+        turns.append(genie.say(text))
+        orders_after.append(len(genie.saved_orders()))
     expect = intent["expect"]
     # These end with a question or a refusal, so there is nothing to agree to.
     only_first = (

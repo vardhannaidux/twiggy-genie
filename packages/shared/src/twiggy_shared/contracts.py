@@ -137,6 +137,15 @@ class OrderOut(_Contract):
     events: list[OrderEventOut]
 
 
+class UsualDish(_Contract):
+    """Something the user has ordered before and can order again."""
+
+    dish: DishOut
+    restaurant_id: str
+    restaurant_name: str
+    times_ordered: int
+
+
 class PlaceOrderOut(_Contract):
     """Either a placed order, or a request to ask the user once more."""
 

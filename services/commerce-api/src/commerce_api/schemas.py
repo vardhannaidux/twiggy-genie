@@ -26,6 +26,13 @@ AllergensInput = Annotated[
 ]
 BudgetInput = Annotated[int, Field(gt=0, le=1_000_000, description="Rupees per order")]
 CityInput = Annotated[str, StringConstraints(max_length=80), AfterValidator(normalise_city)]
+AddressInput = Annotated[
+    str,
+    StringConstraints(max_length=160),
+    # One line, so it cannot break the layout of an order summary.
+    AfterValidator(lambda text: " ".join(text.split()) or None),
+    Field(description="House, street and area. The city is separate"),
+]
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
@@ -33,15 +40,17 @@ class ProfileInput(BaseModel):
     diet: DietInput
     allergens: AllergensInput = []
     city: CityInput | None = None
+    address: AddressInput | None = None
     budget: BudgetInput | None = None
 
 
 class ProfileUpdate(BaseModel):
-    """Only the fields sent are changed. Send null to clear budget or city."""
+    """Only the fields sent are changed. Send null to clear budget, city or address."""
 
     diet: DietInput | None = None
     allergens: AllergensInput | None = None
     city: CityInput | None = None
+    address: AddressInput | None = None
     budget: BudgetInput | None = None
 
     @model_validator(mode="after")
@@ -73,6 +82,7 @@ class ProfileResponse(BaseModel):
     allergens: list[Allergen]
     unverified_allergens: list[str] = Field(description="Not recorded in our data, so no dish can be added")
     city: str | None
+    address: str | None
     budget: int | None
 
 

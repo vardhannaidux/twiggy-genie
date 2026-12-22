@@ -87,7 +87,7 @@ erDiagram
 | Table | Main columns |
 |---|---|
 | `users` | id, email (unique, null for eval users), password_hash, is_eval, created_at |
-| `profiles` | user_id, diet, allergens[], unverified_allergens[], budget, city |
+| `profiles` | user_id, diet, allergens[], unverified_allergens[], budget, city, address |
 | `auth_tokens` | token_hash (unique), user_id, expires_at, revoked_at |
 | `restaurants` | id, name, city, cuisine, description, lat, lng, rating, opens_at, closes_at, is_open, price_band |
 | `dishes` | id, restaurant_id, name, veg_type, jain_friendly, spice_level, allergens[], price, prep_minutes, rating |
@@ -162,6 +162,12 @@ stateDiagram-v2
 - **Closing the page** does not stop a turn. It finishes in the background and is saved.
 - **Trace:** each tool call streams to the UI as an event with name, arguments, duration and result summary.
 
+**Asking or acting.** The agent asks one question when a request names no dish, cuisine, taste, price or time, when "make it two" has nothing to refer to, or when what was asked for does not exist. Otherwise it acts, up to the preview. Code decides the important stops, not the AI: a total above a limit stated in chat returns to the user as a question, and an order always waits for a yes.
+
+**Memory.** Each message starts with the user's most ordered dishes from `GET /api/me/usual`, so "my usual" works in a new conversation. Dishes that have become unsafe or closed are left out. The memory is the order history itself, not something the AI wrote down.
+
+**Hinglish.** Limits, things to avoid and a yes are recognised in English and Hinglish ("300 ke andar", "mungfali nahi", "haan kar do"). "Haan do" means "yes, two", so it is not taken as a plain yes.
+
 ## 8. ETA and order lifecycle
 
 `ETA = max(prep_minutes in cart) + ceil(haversine_km × 1.3 / 25 km/h × 60)`
@@ -171,6 +177,8 @@ Dishes cook in parallel, so we take the longest prep time. The road factor and s
 Lifecycle: `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`, plus `CANCELLED` from PLACED or ACCEPTED only.
 
 Every stage time is fixed when the order is placed: accepted after 15 seconds, preparing after 60 seconds, then cooking and travel run `SIMULATION_SPEED` times faster than real time (10 by default, so a 30-minute order takes about 4 minutes). The first minute is never sped up, so there is always time to cancel.
+
+**Live updates.** `GET /api/orders/{id}/events` pushes each change to the browser. The server knows when the next stage is due, so it sleeps until then instead of asking the database again and again.
 
 `domain/lifecycle.py` works out the status from those times and the clock. Reading or cancelling an order records any stages reached since the last look, each with the time it was due. There is no background worker: it would keep the free Neon database awake, and nobody could tell the difference, because a status only matters when someone reads it.
 

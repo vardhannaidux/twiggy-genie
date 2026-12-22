@@ -1,11 +1,11 @@
 """Cart and orders."""
 
 from fastapi import APIRouter
-from twiggy_shared.contracts import CartOut, OrderOut, PlaceOrderOut, PreviewOut
+from twiggy_shared.contracts import CartOut, OrderOut, PlaceOrderOut, PreviewOut, UsualDish
 
 from commerce_api.api.dependencies import ContextDep, SessionDep
 from commerce_api.schemas import CartItemRequest, PlaceOrderRequest
-from commerce_api.services import carts, orders
+from commerce_api.services import carts, orders, usual
 
 router = APIRouter(prefix="/api", tags=["cart and orders"])
 
@@ -41,6 +41,12 @@ def place_order(body: PlaceOrderRequest, session: SessionDep, context: ContextDe
 @router.get("/orders")
 def list_orders(session: SessionDep, context: ContextDep) -> list[OrderOut]:
     return orders.list_orders(session, context)
+
+
+@router.get("/me/usual")
+def usual_dishes(session: SessionDep, context: ContextDep) -> list[UsualDish]:
+    """The user's most ordered dishes that they can still order."""
+    return usual.usual_dishes(session, context)
 
 
 @router.get("/orders/{order_id}")

@@ -1,7 +1,7 @@
 """Preview, confirm, place, track and cancel."""
 
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -44,7 +44,7 @@ def _require_orderable(cart: Cart, context: Context) -> None:
 
 
 def _address(context: Context) -> str:
-    return f"City centre, {context.profile.city}"
+    return f"{context.profile.address or 'City centre'}, {context.profile.city}"
 
 
 def _issue_confirmation(
@@ -210,6 +210,15 @@ def track_order(session: Session, order_id: str, context: Context) -> OrderOut:
     order = _lock_order(session, order_id, context)
     session.commit()
     return _describe_order(order, context)
+
+
+def watch_order(session: Session, order_id: str, context: Context) -> tuple[OrderOut, datetime | None]:
+    """The order and when its status changes next. None once nothing more will happen."""
+    order = _lock_order(session, order_id, context)
+    session.commit()
+    upcoming = [at for _, at in _schedule(order) if at > context.now]
+    finished = order.status == OrderStatus.CANCELLED or not upcoming
+    return _describe_order(order, context), None if finished else upcoming[0]
 
 
 def cancel_order(session: Session, order_id: str, context: Context) -> OrderOut:

@@ -48,6 +48,24 @@ def test_things_to_avoid(text: str, avoid: list[str]) -> None:
     assert Limits().updated_from(text).avoid == avoid
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("kuch teekha chahiye 300 ke andar, mungfali nahi", Limits(max_total=300, avoid=["peanut"])),
+        ("500 rupaye se kam, 30 minute mein", Limits(max_total=500, max_eta_minutes=30)),
+        ("40 minute ke andar bhejo", Limits(max_eta_minutes=40)),
+        ("main vegetarian hoon", Limits(diet=Diet.VEG, diet_is_personal=True)),
+        ("bina doodh ka kuch", Limits(avoid=["dairy"])),
+        ("mujhe soy se allergy hai", Limits(avoid=["soy"])),
+        ("kaju aur badam mat dalna", Limits(avoid=["tree_nut"])),
+        ("anda nahi chahiye, veg khana", Limits(diet=Diet.VEG, avoid=["egg"])),
+        ("ek main course", Limits()),
+    ],
+)
+def test_hinglish(text: str, expected: Limits) -> None:
+    assert Limits().updated_from(text) == expected
+
+
 def test_personal_diet_stays_but_a_passing_mention_does_not() -> None:
     passing = Limits().updated_from("a veg thali")
     assert passing.diet == Diet.VEG
@@ -65,7 +83,18 @@ def test_later_messages_replace_numbers_and_add_things_to_avoid() -> None:
 
 
 @pytest.mark.parametrize(
-    "text", ["yes", "Yes!", "ok, confirm", "Go ahead.", "place the order", "ok that's fine, order it"]
+    "text",
+    [
+        "yes",
+        "Yes!",
+        "ok, confirm",
+        "Go ahead.",
+        "place the order",
+        "ok that's fine, order it",
+        "haan ji",
+        "theek hai, order kar do",
+        "haan kar do",
+    ],
 )
 def test_clear_yes(text: str) -> None:
     assert is_clear_yes(text)
@@ -85,6 +114,11 @@ def test_clear_yes(text: str) -> None:
         "fine",
         "order it without cheese",
         "don't order it",
+        "haan do",
+        "do",
+        "nahi",
+        "haan lekin do kar do",
+        "mat karo",
         "👍",
     ],
 )

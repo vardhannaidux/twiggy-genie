@@ -64,4 +64,4 @@ The website shows descriptions as plain text, never as HTML. Tests will also pla
 
 - Behind a proxy a caller can fake its address, so address limits only slow casual abuse. The per-account login limit cannot be avoided that way.
 - Safety is only as good as the dataset labels. There is no ingredient or cross-contamination data, so this is not medical advice.
-- For outside MCP clients the server cannot prove a human confirmed (ARCHITECTURE.md, section 6).
+- For outside MCP clients the server cannot prove a human confirmed ([ARCHITECTURE.md](../ARCHITECTURE.md), section 6).

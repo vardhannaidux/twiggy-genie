@@ -4,6 +4,7 @@ The Commerce API protects the saved profile. This gate adds what only the chat
 knows: limits stated in conversation, and whether the user really asked to cancel.
 """
 
+from collections.abc import Sequence
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
@@ -12,6 +13,7 @@ from twiggy_shared.vocabulary import Diet
 from genie_agent.limits import Limits, stricter
 from genie_agent.llm.base import ToolCall
 from genie_agent.state import ConversationState, SeenDish
+from genie_agent.swap import Swap
 
 # The AI is never offered place_order. Only the user's own yes reaches it.
 HIDDEN_TOOLS = frozenset({"place_order"})
@@ -30,7 +32,9 @@ class _CartArguments(BaseModel):
     quantity: int = 1
 
 
-def checked_arguments(call: ToolCall, state: ConversationState, may_cancel: bool) -> dict[str, Any]:
+def checked_arguments(
+    call: ToolCall, state: ConversationState, may_cancel: bool, swap: Swap | None = None
+) -> dict[str, Any]:
     """The arguments to send, tightened to the chat's limits. Raises Blocked if not allowed."""
     if call.name in HIDDEN_TOOLS:
         raise Blocked("NOT_ALLOWED", "Only the user can place an order, by confirming the preview.")
@@ -39,7 +43,7 @@ def checked_arguments(call: ToolCall, state: ConversationState, may_cancel: bool
     if call.name == "search_restaurants":
         return _tightened_search(call.arguments, state.limits)
     if call.name == "add_to_cart":
-        _check_dish(call.arguments, state)
+        _check_dish(call.arguments, state, swap)
     return call.arguments
 
 
@@ -59,7 +63,7 @@ def _tightened_search(arguments: dict[str, Any], limits: Limits) -> dict[str, An
     return tightened
 
 
-def _check_dish(arguments: dict[str, Any], state: ConversationState) -> None:
+def _check_dish(arguments: dict[str, Any], state: ConversationState, swap: Swap | None) -> None:
     try:
         wanted = _CartArguments.model_validate(arguments)
     except ValidationError:
@@ -72,6 +76,8 @@ def _check_dish(arguments: dict[str, Any], state: ConversationState) -> None:
         raise Blocked("UNKNOWN_DISH", "Find this dish with search_restaurants or get_menu first.")
     if reasons := state.limits.conflicts(dish.veg_type, dish.jain_friendly, dish.allergens):
         raise Blocked("CHAT_LIMIT", f"The user ruled this out in the chat: it {' and '.join(reasons)}.")
+    if swap and (problem := swap.problem(dish)):
+        raise Blocked("NOT_A_SWAP", problem)
 
 
 def remember_dishes(tool: str, data: dict[str, Any], state: ConversationState) -> None:
@@ -85,6 +91,12 @@ def remember_dishes(tool: str, data: dict[str, Any], state: ConversationState) -
         state.dishes[dish["id"]] = SeenDish.model_validate(dish)
 
 
+def remember_usual(usual: Sequence[dict[str, Any]], state: ConversationState) -> None:
+    """The user has ordered these before, so the AI may add them without a search."""
+    for entry in usual:
+        state.dishes[entry["dish"]["id"]] = SeenDish.model_validate(entry["dish"])
+
+
 def mark_conflicts(menu: dict[str, Any], limits: Limits) -> None:
     """Mark dishes that break the chat's limits, like the server does for the profile."""
     for dish in menu["dishes"]:
@@ -92,6 +104,41 @@ def mark_conflicts(menu: dict[str, Any], limits: Limits) -> None:
         if reasons:
             dish["safe_for_you"] = False
             dish["unsafe_reasons"] = [*dish["unsafe_reasons"], *reasons]
+
+
+def hide_non_swaps(tool: str, data: dict[str, Any], swap: Swap | None) -> None:
+    """While swapping, show the AI only dishes that can replace the old one."""
+    if swap is None:
+        return
+    lists: list[tuple[dict[str, Any], str]] = []
+    if tool == "get_menu":
+        lists = [(data, "dishes")]
+    elif tool == "search_restaurants":
+        lists = [(found, "matching_dishes") for found in data["restaurants"]]
+    hidden = 0
+    for holder, key in lists:
+        fitting = [d for d in holder[key] if swap.problem(SeenDish.model_validate(d)) is None]
+        hidden += len(holder[key]) - len(fitting)
+        holder[key] = fitting
+    if hidden:
+        what = " ".join(sorted(swap.called)) or "the old dish"
+        milder = f" Use max_spice {swap.spice_below - 1}." if swap.spice_below else ""
+        message = (
+            f"{hidden} dishes are left out because they are no replacement for {what}. If none are left, "
+            f"look for a different kind of dish, without {what} in the query.{milder}"
+        )
+        data["notices"] = [*data.get("notices", []), {"code": "NOT_A_SWAP", "message": message}]
+
+
+def higher_total(total: int, limits: Limits) -> Limits | None:
+    """The limits to use if the user accepts this cart total. None if it already fits.
+
+    The AI may ask about the total before trying a preview, and a yes must count then too.
+    The user still sees the real total in the preview before anything is ordered.
+    """
+    if not limits.max_total or total <= limits.max_total:
+        return None
+    return limits.model_copy(update={"max_total": total}, deep=True)
 
 
 def check_preview(preview: dict[str, Any], state: ConversationState) -> None:

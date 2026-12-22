@@ -24,14 +24,17 @@ _DIETS = {
 }
 
 _ALLERGEN_WORDS: dict[Allergen, str] = {
-    Allergen.DAIRY: "dairy, milk, lactose, cheese, paneer, butter, ghee, curd, yogurt, yoghurt, cream",
-    Allergen.EGG: "egg, eggs",
-    Allergen.GLUTEN: "gluten, wheat, maida",
-    Allergen.PEANUT: "peanut, peanuts, groundnut, groundnuts",
-    Allergen.SHELLFISH: "shellfish, prawn, prawns, shrimp, shrimps, crab, crabs, lobster, lobsters",
+    Allergen.DAIRY: (
+        "dairy, milk, lactose, cheese, paneer, butter, ghee, curd, yogurt, yoghurt, cream, doodh, dahi"
+    ),
+    Allergen.EGG: "egg, eggs, anda, ande",
+    Allergen.GLUTEN: "gluten, wheat, maida, gehu",
+    Allergen.PEANUT: "peanut, peanuts, groundnut, groundnuts, mungfali, moongfali, moongphali, singdana",
+    Allergen.SHELLFISH: "shellfish, prawn, prawns, shrimp, shrimps, crab, crabs, lobster, lobsters, jhinga",
     Allergen.SOY: "soy, soya, soybean, soybeans",
     Allergen.TREE_NUT: (
-        "tree nut, tree nuts, cashew, cashews, almond, almonds, walnut, walnuts, pistachio, pistachios"
+        "tree nut, tree nuts, cashew, cashews, almond, almonds, walnut, walnuts, pistachio, pistachios, "
+        "kaju, badam, akhrot, pista"
     ),
 }
 _ALLERGENS = {

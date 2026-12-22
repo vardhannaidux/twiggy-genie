@@ -1,7 +1,7 @@
 """Read-only feasibility check: which official intents can the dataset satisfy?
 
 Usage: python scripts/analyze_intents.py [dataset_dir]
-Travel time assumes the delivery model proposed in docs/ARCHITECTURE.md; change it there and here together.
+Travel time assumes the delivery model proposed in ARCHITECTURE.md; change it there and here together.
 """
 
 import json

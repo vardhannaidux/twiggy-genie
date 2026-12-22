@@ -42,6 +42,7 @@ class Profile(Base):
     unverified_allergens: Mapped[list[str]] = mapped_column(ARRAY(Text))
     budget: Mapped[int | None]  # whole rupees per order
     city: Mapped[str | None] = mapped_column(String(80))
+    address: Mapped[str | None] = mapped_column(String(160))
 
     user: Mapped[User] = relationship(back_populates="profile")
 

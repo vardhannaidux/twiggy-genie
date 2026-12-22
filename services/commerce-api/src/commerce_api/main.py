@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
 from twiggy_shared.rate_limit import RateLimiter
 
-from commerce_api.api import accounts, catalogue, orders
+from commerce_api.api import accounts, catalogue, orders, tracking
 from commerce_api.config import Settings, get_settings
 from commerce_api.db.session import build_engine
 from commerce_api.errors import install_error_handlers
@@ -25,7 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Twiggy Commerce API", version="0.1.0", lifespan=lifespan)
     install_error_handlers(app)
-    for module in (accounts, catalogue, orders):
+    for module in (accounts, catalogue, orders, tracking):
         app.include_router(module.router)
 
     @app.get("/healthz")

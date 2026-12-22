@@ -24,6 +24,9 @@ class PendingOrder(BaseModel):
 class SeenDish(BaseModel):
     """What the chat limits need to know about a dish a tool has shown."""
 
+    # Defaults let conversations saved before these fields existed still load.
+    name: str = ""
+    spice_level: int = 0
     veg_type: str
     jain_friendly: bool
     allergens: list[str]

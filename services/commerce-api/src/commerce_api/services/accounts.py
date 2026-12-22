@@ -21,6 +21,7 @@ def _new_profile(data: ProfileInput) -> Profile:
         allergens=allergens.known,
         unverified_allergens=allergens.unverified,
         city=data.city,
+        address=data.address,
         budget=data.budget,
     )
 

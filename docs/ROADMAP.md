@@ -12,7 +12,7 @@
 | 4 ✅ | MCP server, 8 tools, rate limits, **first deploy** | A remote MCP client completes an order over HTTPS | 23–24 |
 | 5 ✅ | Genie agent | Multi-turn examples from the brief work | 24 |
 | 6 ✅ | Eval suite | At least 25 intents run (target 40), real results saved | 24–25 |
-| 7 (code ✅, deploy pending) | Web app | Full order in an incognito window | 25 |
+| 7 ✅ (online; full order in an incognito window still to check) | Web app | Full order in an incognito window | 25 |
 | 8 | Fixes, README, walkthrough prep | Fresh-clone setup works | 26 |
 
 Deploying at milestone 4 rather than the end is deliberate: hosting problems are the most likely cause of a missed deadline. If time runs short, cut in this order: animations, order history page, signup polish. Never cut guardrail tests, the eval suite or the deploy.
@@ -33,12 +33,17 @@ Deploying at milestone 4 rather than the end is deliberate: hosting problems are
 | Lifecycle and cancel rules | `domain/lifecycle` | 3 | `test_orders` |
 | Injection resistance | MCP output, agent gate | 4, 5 | 8 dataset cases plus planted ones |
 | Streaming, traces, live cart | Agent, web | 5, 7 | Manual and browser check |
+| Address in the profile | Commerce accounts, orders | 8 | `test_usual_and_address` |
+| "Swap the paneer for something less spicy" | Agent gate | 8 | `test_swap`, extra request 106 |
+| "Your usual" (good to have) | `/api/me/usual`, agent | 8 | `test_usual_and_address`, `test_tracking_and_usual` |
+| Pushed order tracking (good to have) | `/api/orders/{id}/events` | 8 | `test_tracking_and_usual` |
+| Hinglish (bonus) | Agent limits and intent | 8 | `test_limits`, extra request 107 |
 | Eval of 25+ intents, 7 metrics | `evals/` | 6 | Saved results file |
 | HTTPS, public, incognito | Deploy | 4, 7 | Checklist in README |
 
 ## 3. Decisions
 
-All five defaults were accepted on 22 Dec 2026. Revisit them if the official brief says otherwise.
+All five defaults were accepted on 22 Dec 2026. The official brief, received the same day, does not contradict any of them.
 
 | # | Question | Default | Risk |
 |---|---|---|---|
@@ -52,7 +57,7 @@ All five defaults were accepted on 22 Dec 2026. Revisit them if the official bri
 
 **Before milestone 1**
 
-1. **The official Round 2 brief, exact text**, from your portal. The build prompt is a paraphrase. Exact tool argument names and test descriptions matter for hidden tests, and may settle D1–D4.
+1. ~~The official Round 2 brief~~, received 22 Dec.
 2. **Neon account** (neon.com, free): create a project in the region nearest your host, for example Singapore. Copy the connection string into `.env`. Neon also replaces a local database, since Docker is not installed.
 
 **Before milestone 4**

@@ -13,6 +13,10 @@ def _pick(source: dict[str, Any], *names: str) -> dict[str, Any]:
     return {name: source[name] for name in names if source.get(name) not in (None, [], "")}
 
 
+def dish_for_model(dish: dict[str, Any]) -> dict[str, Any]:
+    return _pick(dish, *_DISH_FIELDS)
+
+
 def for_model(tool: str, data: dict[str, Any]) -> dict[str, Any]:
     if tool == "search_restaurants":
         return {

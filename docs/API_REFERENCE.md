@@ -1,6 +1,6 @@
 # API and MCP reference
 
-Status: all three services are built. Live schemas: `/docs` on a running server. Field names follow the dataset README. Compare them with the official brief before building (ROADMAP, "What I need from you").
+Status: all three services are built. Live schemas: `/docs` on a running server. Field names follow the dataset README.
 
 ## 1. Commerce API
 
@@ -20,6 +20,8 @@ All routes need `Authorization: Bearer <token>` except those marked public.
 | `POST /api/orders/preview` | Check the cart, issue a confirmation id |
 | `POST /api/orders` | Place, body `{confirmation_id}` |
 | `GET /api/orders`, `GET /api/orders/{id}` | List or track own orders |
+| `GET /api/orders/{id}/events` | Live tracking. Pushes an `order` event at once and at every change, until delivered or cancelled |
+| `GET /api/me/usual` | Up to 3 most ordered dishes that can be ordered now |
 | `POST /api/orders/{id}/cancel` | Cancel |
 | `GET /healthz` (public) | Liveness. Does not touch the database |
 
@@ -40,11 +42,11 @@ Input is normalised: `non-veg`, `Jain`, `eggetarian`, `peanuts`, `milk`, `wheat`
 ```json
 POST /api/auth/signup   {"email": "...", "password": "8+ characters", "diet": "jain"}  -> 201 {"token": "..."}
 POST /api/auth/login    {"email": "...", "password": "..."}                            -> 200 {"token": "..."}
-GET  /api/me            -> {"id", "email", "profile": {"diet", "allergens", "unverified_allergens", "city", "budget"}}
+GET  /api/me            -> {"id", "email", "profile": {"diet", "allergens", "unverified_allergens", "city", "address", "budget"}}
 PATCH /api/me/profile   {"budget": null}   changes only the fields sent
 ```
 
-Sign-up also accepts `allergens`, `city` and `budget`. Tokens last 30 days (`TOKEN_TTL_DAYS`).
+Sign-up also accepts `allergens`, `city`, `address` and `budget`. Orders are delivered to `address, city`, or to the city centre if there is no address. Delivery times are always measured from the city centre, because we have no map service. Tokens last 30 days (`TOKEN_TTL_DAYS`).
 
 ### Search behaviour
 

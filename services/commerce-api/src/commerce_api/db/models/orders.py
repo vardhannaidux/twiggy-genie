@@ -72,7 +72,7 @@ class Order(Base):
     confirmation_hash: Mapped[bytes] = mapped_column(ForeignKey("confirmations.id_hash"), unique=True)
     status: Mapped[str] = mapped_column(String(20))
     total: Mapped[int]
-    delivery_address: Mapped[str] = mapped_column(String(200))
+    delivery_address: Mapped[str] = mapped_column(String(250))
     prep_minutes: Mapped[int]
     travel_minutes: Mapped[int]
     simulation_speed: Mapped[float]

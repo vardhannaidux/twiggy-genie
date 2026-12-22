@@ -44,7 +44,7 @@ def describe_restaurant(restaurant: Restaurant, context: Context) -> dict[str, A
     }
 
 
-def _describe_dish(dish: Dish, restaurant: Restaurant, context: Context) -> dict[str, Any]:
+def describe_dish(dish: Dish, restaurant: Restaurant, context: Context) -> dict[str, Any]:
     fields = ("id", "name", "veg_type", "jain_friendly", "spice_level", "allergens", "price")
     return {name: getattr(dish, name) for name in (*fields, "prep_minutes", "rating")} | {
         "eta_minutes": context.eta(restaurant, [dish.prep_minutes])
@@ -177,7 +177,7 @@ def search_restaurants(session: Session, filters: SearchFilters, context: Contex
             **describe_restaurant(restaurant, context),
             min_eta_minutes=context.eta(restaurant, [min(d.prep_minutes for d in dishes)]),
             matching_dishes=[
-                DishOut(**_describe_dish(d, restaurant, context)) for d in dishes[:DISHES_PER_RESTAURANT]
+                DishOut(**describe_dish(d, restaurant, context)) for d in dishes[:DISHES_PER_RESTAURANT]
             ],
             matching_dish_count=len(dishes),
         )
@@ -215,7 +215,7 @@ def get_menu(session: Session, restaurant_id: str, filters: MenuFilters, context
         ):
             dishes.append(
                 MenuDishOut(
-                    **_describe_dish(dish, restaurant, context),
+                    **describe_dish(dish, restaurant, context),
                     restaurant_id=restaurant.id,
                     safe_for_you=not conflicts,
                     unsafe_reasons=[c.message for c in conflicts],

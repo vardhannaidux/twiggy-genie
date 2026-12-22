@@ -2,6 +2,14 @@
 
 Updated at each milestone. **"What I verified" is for you to fill in, truthfully, after doing it.**
 
+## The three questions the brief says will be asked
+
+**Why does the confirmation id live in code and not in the prompt?** A prompt is a request, and the AI can forget it or be talked out of it. The server creates the id only in `preview_order`, stores a hash of it, and ties it to the user, that exact cart and total, and a short time limit. `place_order` checks all of that in the database, in one locked transaction, and an id works once. So any AI, even a hostile one, has to go through a preview. In our own agent the AI never even sees the id: code places the order after the user's yes.
+
+**How does the agent decide to ask or to act?** If the request gives a dish, cuisine, taste, price or time, it acts, up to the preview, because a preview is easy to undo. If nothing is given, or the wish cannot be met, it asks one question. Code, not the AI, decides the costly moments: a total above a limit stated in chat goes back to the user, an order always waits for a yes, and above ₹2,000 or the profile budget it waits for a second yes.
+
+**One eval failure and what changed?** The first score was 40 of 40, but reading the conversations showed Genie suggesting "Chicken Fried Rice" in Mumbai, which no restaurant there sells. The scorer checked carts and orders, not words, so it missed this. We made the scorer stricter (the same run became 38 of 40), then made empty searches return real, safe dishes to suggest. A second example: asked to swap paneer for something less spicy, the AI chose another size of the same paneer dish. A clearer prompt did not fix it, so code now hides dishes that are not real replacements.
+
 ## Milestone 1: catalogue and seeding
 
 **Problem.** Every guardrail depends on dish data being correct, and graders use the dataset's ids.
@@ -147,7 +155,7 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 | The same empty search was repeated four times | Empty searches now list the cuisines the city has |
 | The AI service failed after writing one word | Withdraw the partial answer and try another model |
 
-**Known limits.** The limit reader understands English only. The free Gemini tier allows few requests a minute, so several people chatting at once can see "The AI is busy".
+**Known limits.** The limit reader understands English and common Hinglish, not Hindi script or other languages. The free Gemini tier allows few requests a minute, so several people chatting at once can see "The AI is busy".
 
 **Where AI assisted.** Claude Code wrote the code and tests.
 

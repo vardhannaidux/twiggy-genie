@@ -159,6 +159,13 @@ def test_chat_limits_hold_when_the_ai_ignores_them(chat: Chat, scripted_model: S
     assert chat.orders() == []
 
 
+def test_yes_to_a_higher_total_counts_before_any_preview(chat: Chat, scripted_model: ScriptedModel) -> None:
+    scripted_model.will(FIND, ADD, "Ye ₹343 hai, theek hai?", PREVIEW)
+    chat.say("300 ke andar kuch")
+    assert "preview" in names(chat.say("haan ji, order kar do"))
+    assert chat.orders() == []
+
+
 def test_ruled_out_or_unknown_dishes_are_blocked(chat: Chat, scripted_model: ScriptedModel) -> None:
     peanut, unseen = call("add_to_cart", dish_id="D0010"), call("add_to_cart", dish_id="D0101")
     scripted_model.will(FIND, [peanut, unseen], "Sorry.")

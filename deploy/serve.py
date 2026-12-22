@@ -21,6 +21,8 @@ if __name__ == "__main__":
         # Must outlast the idle time of every client, or a request can arrive just as the
         # connection closes. Our own HTTP clients drop idle connections after 5 seconds.
         timeout_keep_alive=75,
+        # Live tracking streams would otherwise hold up a restart.
+        timeout_graceful_shutdown=20,
         proxy_headers=True,
         forwarded_allow_ips="*",
     )
