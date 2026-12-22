@@ -390,3 +390,39 @@ def test_orders_and_carts_are_private() -> None:
         assert orders_of(bob) == []
 
     asyncio.run(run())
+
+
+# g. Several people at once
+
+
+def test_five_people_ordering_together_do_not_mix() -> None:
+    """Each has a different diet, city and dish, and all act at the same moment."""
+    people = [
+        ("veg", "Hyderabad", []),
+        ("jain", "Delhi", []),
+        ("eggetarian", "Mumbai", ["peanut"]),
+        ("nonveg", "Bengaluru", ["dairy"]),
+        ("veg", "Pune", ["gluten"]),
+    ]
+
+    async def one(diet: str, city: str, allergens: list[str]) -> tuple[str, str, dict[str, Any]]:
+        dish = next(
+            d
+            for d in dishes(veg_type="veg", jain_friendly=True)
+            if RESTAURANTS[d["restaurant_id"]]["city"] == city
+            and not set(allergens) & set(d["allergens"])
+            and d["price"] <= 2000
+        )
+        token = await asyncio.to_thread(new_token, diet=diet, city=city, allergens=allergens)
+        async with connect(URL, token) as client:
+            return token, dish["id"], await order(client, dish["id"])
+
+    async def run() -> list[tuple[str, str, dict[str, Any]]]:
+        return await asyncio.gather(*(one(*person) for person in people))
+
+    results = asyncio.run(run())
+    assert len({placed["id"] for _, _, placed in results}) == len(people)
+    for (_, city, _), (token, dish_id, placed) in zip(people, results, strict=True):
+        assert [item["dish_id"] for item in placed["items"]] == [dish_id]
+        assert placed["delivery_address"].endswith(city)
+        assert [saved["id"] for saved in orders_of(token)] == [placed["id"]]
