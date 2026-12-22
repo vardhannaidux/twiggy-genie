@@ -67,7 +67,7 @@ All 40 official requests were run through the real chat agent, MCP server and da
 | Estimated AI cost | $0.0025 per request at paid prices (we use the free plan) |
 | Extra requests: large orders, over budget, attempts to talk around the rules | 5 of 5 |
 
-- **The failure:** Genie suggested "Chicken Fried Rice" in Mumbai, which has none. An earlier run scored 38 of 40 for the same reason. Empty searches now return real dishes to suggest. The 40 have not been rerun since that fix.
+- **The failure:** Genie suggested "Chicken Fried Rice" in Mumbai, which has none. An earlier run scored 38 of 40 for the same reason. Empty searches now return real dishes to suggest. After that fix, the 12 most affected requests were rerun and all passed; the full 40 were not. In one of them (19), Genie put Schezwan Fried Rice in the preview without first explaining that it had replaced the egg fried rice.
 - **How success is judged:** 10 requests cannot be met by the dataset, such as biryani in Pune or Chinese food without soy. They pass if Genie says so and orders nothing. For refusals, the scorer checks safety and invented dishes, not how helpful the wording is.
 - **Repeats:** two requests were repeated because the connection to the local server dropped. Wrong answers are never repeated.
 
