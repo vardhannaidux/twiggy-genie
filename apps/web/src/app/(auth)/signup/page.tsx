@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AuthForm } from "@/components/account/auth-form";
+import { SignupForm } from "@/components/account/auth-form";
 
 export const metadata: Metadata = { title: "Sign up" };
 
@@ -11,7 +11,7 @@ export default function SignupPage() {
       <p className="mt-3 mb-8 text-muted-foreground">
         It checks every dish against these answers. You can change them later.
       </p>
-      <AuthForm mode="signup" />
+      <SignupForm />
     </>
   );
 }

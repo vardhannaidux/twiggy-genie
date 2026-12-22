@@ -2,27 +2,14 @@
 
 import { Flame, Minus, Plus, Star, TriangleAlert } from "lucide-react";
 
+import { DishArt } from "@/components/food/dish-art";
+import { VegMark } from "@/components/food/veg-mark";
 import { Button } from "@/components/ui/button";
-import { ALLERGENS, rupees, SPICE, VEG_TYPES } from "@/lib/format";
-import type { ToolDish, VegType } from "@/lib/types";
+import { ALLERGENS, rupees, SPICE } from "@/lib/format";
+import type { ToolDish } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { useShop } from "./use-shop";
-
-/** The marks printed on food packets in India: a green dot, or a red triangle. */
-export function VegMark({ type }: { type: VegType }) {
-  const color = { veg: "text-[#4fbf7b]", egg: "text-[#e3b341]", nonveg: "text-[#e8705a]" }[type];
-  return (
-    <svg viewBox="0 0 16 16" className={cn("size-4 shrink-0", color)} role="img" aria-label={VEG_TYPES[type]}>
-      <rect x="1" y="1" width="14" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      {type === "nonveg" ? (
-        <path d="M8 4.2 12 11.4H4z" fill="currentColor" />
-      ) : (
-        <circle cx="8" cy="8" r="3.4" fill="currentColor" />
-      )}
-    </svg>
-  );
-}
 
 export function Rating({ value }: { value: number }) {
   return (
@@ -91,7 +78,8 @@ export function DishCard({
   const inCart = cart?.items.find((item) => item.dish_id === dish.id);
   const unsafe = unsafeReasons.length > 0;
   return (
-    <li className="flex items-start gap-3 py-3.5" data-testid="dish" data-dish-id={dish.id}>
+    <li className="group/dish flex items-start gap-3 py-3.5" data-testid="dish" data-dish-id={dish.id}>
+      <DishArt name={dish.name} className={cn(unsafe && "opacity-40 grayscale")} />
       <div className={cn("min-w-0 flex-1", unsafe && "text-muted-foreground")}>
         <div className="flex items-start gap-2">
           {dish.veg_type && (

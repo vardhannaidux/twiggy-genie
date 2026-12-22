@@ -58,7 +58,17 @@ async function json<T>(method: string, path: string, token?: string | null, body
   return response.status === 204 ? (undefined as T) : response.json();
 }
 
-export type SearchParams = { query?: string; max_price?: number; min_spice?: number; limit?: number };
+/** Search filters the server accepts. It rejects any it does not know. */
+export type SearchParams = {
+  query?: string;
+  cuisine?: string;
+  diet?: "veg";
+  max_price?: number;
+  min_spice?: number;
+  max_eta_minutes?: number;
+  min_rating?: number;
+  limit?: number;
+};
 
 const queryString = (params: object) => {
   const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== "");

@@ -28,7 +28,12 @@ export function ToolCall({ run }: { run: ToolRun }) {
   const Icon = { running: LoaderCircle, ok: Check, refused: CircleAlert, blocked: Ban }[run.state];
   const reason = run.result?.error?.message;
   return (
-    <div data-testid="tool-call" data-tool={run.name} data-state={run.state}>
+    <div
+      className="animate-in duration-300 fade-in-0 slide-in-from-bottom-1"
+      data-testid="tool-call"
+      data-tool={run.name}
+      data-state={run.state}
+    >
       <div className="rounded-lg border">
         <button
           type="button"
@@ -102,8 +107,10 @@ function Results({ run }: { run: ToolRun }) {
   const shown = all ? restaurants : restaurants.slice(0, SHOWN);
   return (
     <div className="mt-3 space-y-3">
-      {shown.map((restaurant) => (
-        <RestaurantCard key={restaurant.id} restaurant={restaurant} dishes={restaurant.dishes ?? []} />
+      {shown.map((restaurant, index) => (
+        <div key={restaurant.id} className="rise-in" style={{ animationDelay: `${index * 70}ms` }}>
+          <RestaurantCard restaurant={restaurant} dishes={restaurant.dishes ?? []} />
+        </div>
       ))}
       {restaurants.length > shown.length && (
         <Button variant="outline" size="sm" onClick={() => setAll(true)}>

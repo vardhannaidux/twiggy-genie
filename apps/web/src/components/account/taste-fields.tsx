@@ -1,18 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useFormContext, useWatch } from "react-hook-form";
 
-import { Input } from "@/components/ui/input";
+import { Field, FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { ALLERGENS, CITIES, DIETS } from "@/lib/format";
-import type { Diet, Profile, ProfileInput } from "@/lib/types";
+import type { Diet, Profile } from "@/lib/types";
+import type { TasteValues } from "@/lib/validations";
 
-/** Diet, allergies, city and budget. Native controls, read with FormData. */
+/** Diet, allergies, city and budget. Used at sign-up and in the profile, inside a FormProvider. */
 export function TasteFields({ profile }: { profile?: Profile }) {
-  const [other, setOther] = useState(profile?.unverified_allergens.join(", ") ?? "");
+  const {
+    register,
+    control,
+    formState: { errors },
+  } = useFormContext<TasteValues>();
+  const other = useWatch({ control, name: "other" });
   const known = profile?.city && !CITIES.includes(profile.city) ? [profile.city, ...CITIES] : CITIES;
   const chip =
-    "flex min-h-11 cursor-pointer items-center rounded-lg border border-input px-3.5 transition-colors has-checked:border-primary has-checked:bg-primary/12 has-focus-visible:ring-3 has-focus-visible:ring-ring/50";
+    "flex min-h-11 cursor-pointer items-center rounded-lg border border-input px-3.5 transition-[border-color,background-color,scale] select-none hover:border-silver/60 active:scale-[0.98] has-checked:border-primary has-checked:bg-primary/12 has-focus-visible:ring-3 has-focus-visible:ring-ring/50";
   return (
     <>
       <fieldset>
@@ -22,11 +28,10 @@ export function TasteFields({ profile }: { profile?: Profile }) {
             <label key={diet} className={`${chip} py-2`}>
               <input
                 type="radio"
-                name="diet"
                 value={diet}
-                required
-                defaultChecked={profile?.diet === diet}
                 className="sr-only"
+                aria-describedby={errors.diet ? "diet-error" : undefined}
+                {...register("diet")}
               />
               <span>
                 <span className="block font-medium">{DIETS[diet].label}</span>
@@ -35,6 +40,7 @@ export function TasteFields({ profile }: { profile?: Profile }) {
             </label>
           ))}
         </div>
+        <FieldError id="diet-error">{errors.diet?.message}</FieldError>
       </fieldset>
       <fieldset>
         <legend className="font-semibold">Any allergies?</legend>
@@ -42,28 +48,19 @@ export function TasteFields({ profile }: { profile?: Profile }) {
         <div className="mt-2 flex flex-wrap gap-2">
           {Object.entries(ALLERGENS).map(([value, label]) => (
             <label key={value} className={chip}>
-              <input
-                type="checkbox"
-                name="allergens"
-                value={value}
-                defaultChecked={profile?.allergens.some((a) => a === value)}
-                className="sr-only"
-              />
+              <input type="checkbox" value={value} className="sr-only" {...register("allergens")} />
               {label}
             </label>
           ))}
         </div>
-        <Label htmlFor="other" className="mt-3 mb-1.5">
-          Something else
-        </Label>
-        <Input
-          id="other"
-          name="other"
-          maxLength={200}
-          value={other}
-          onChange={(e) => setOther(e.target.value)}
-          placeholder="Sesame, mustard"
-        />
+        <div className="mt-3">
+          <Field
+            label="Something else"
+            placeholder="Sesame, mustard"
+            error={errors.other?.message}
+            {...register("other")}
+          />
+        </div>
         {other.trim() && (
           <p className="mt-1.5 text-sm text-saffron">
             Restaurants don&apos;t record every allergen. If ours can&apos;t be checked for this one, we won&apos;t let
@@ -78,10 +75,10 @@ export function TasteFields({ profile }: { profile?: Profile }) {
           </Label>
           <select
             id="city"
-            name="city"
-            required
-            defaultValue={profile?.city ?? ""}
-            className="h-11 w-full rounded-lg border border-input bg-card px-3 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            aria-invalid={errors.city ? true : undefined}
+            aria-describedby={errors.city ? "city-error" : undefined}
+            {...register("city")}
+            className="h-11 w-full rounded-lg border border-input bg-card px-3 transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
           >
             <option value="" disabled>
               Choose your city
@@ -90,37 +87,16 @@ export function TasteFields({ profile }: { profile?: Profile }) {
               <option key={city}>{city}</option>
             ))}
           </select>
+          <FieldError id="city-error">{errors.city?.message}</FieldError>
         </div>
-        <div>
-          <Label htmlFor="budget" className="mb-1.5">
-            Budget per order in ₹ (optional)
-          </Label>
-          <Input
-            id="budget"
-            name="budget"
-            type="number"
-            min={1}
-            max={1000000}
-            step={1}
-            inputMode="numeric"
-            defaultValue={profile?.budget ?? ""}
-            placeholder="500"
-          />
-        </div>
+        <Field
+          label="Budget per order in ₹ (optional)"
+          inputMode="numeric"
+          placeholder="500"
+          error={errors.budget?.message}
+          {...register("budget")}
+        />
       </div>
     </>
   );
-}
-
-export function readTaste(form: FormData): ProfileInput {
-  const other = String(form.get("other") ?? "")
-    .split(",")
-    .map((name) => name.trim())
-    .filter(Boolean);
-  return {
-    diet: form.get("diet") as Diet,
-    allergens: [...form.getAll("allergens").map(String), ...other],
-    city: String(form.get("city") || "") || null,
-    budget: Number(form.get("budget")) || null,
-  };
 }

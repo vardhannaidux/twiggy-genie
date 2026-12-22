@@ -1,9 +1,11 @@
 "use client";
 
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useSession } from "@/components/account/session";
+import { Bowl } from "@/components/food/bowl";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, messageOf } from "@/lib/api";
@@ -15,36 +17,33 @@ import { OrderTracker } from "./order-tracker";
 
 export function OrderList() {
   const { token } = useSession();
-  const [orders, setOrders] = useState<Order[] | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const queries = useQueryClient();
   const [chosen, setChosen] = useState<string | null>(null);
-  useEffect(() => {
-    if (!token) return;
-    let current = true;
-    api.orders(token).then(
-      (next) => current && setOrders(next),
-      (error) => current && setProblem(messageOf(error)),
-    );
-    return () => {
-      current = false;
-    };
-  }, [token]);
+  // Never shown from an old visit: a status must be the server's latest.
+  const { data: orders, error } = useQuery({
+    queryKey: ["orders"],
+    queryFn: () => api.orders(token!),
+    enabled: Boolean(token),
+    gcTime: 0,
+  });
 
   const selected = orders?.find((order) => order.id === chosen) ?? orders?.[0];
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
         <h1 className="display text-3xl sm:text-4xl">Your orders</h1>
-        {problem && (
+        {error && (
           <p className="mt-6 text-destructive" role="alert">
-            {problem}
+            {messageOf(error)}
           </p>
         )}
-        {!orders && !problem && <Skeleton className="mt-6 h-64 rounded-xl" />}
+        {!orders && !error && <Skeleton className="mt-6 h-64 rounded-xl" />}
         {orders?.length === 0 && (
-          <div className="mt-6">
-            <p className="text-muted-foreground">No orders yet. Your first one will be tracked here.</p>
-            <Link href="/genie" className={cn(buttonVariants(), "mt-4")}>
+          <div className="mt-6 flex flex-col items-center rounded-xl border bg-card px-6 py-14 text-center">
+            <Bowl sizes="10rem" className="size-40" />
+            <h2 className="mt-6 text-xl font-semibold">No orders yet</h2>
+            <p className="mt-1 text-muted-foreground">Your first one will be tracked here, from kitchen to door.</p>
+            <Link href="/genie" className={cn(buttonVariants({ size: "lg" }), "mt-6")}>
               Ask Genie
             </Link>
           </div>
@@ -82,7 +81,9 @@ export function OrderList() {
                 key={selected.id}
                 initial={selected}
                 onChange={(next) =>
-                  setOrders((all) => all?.map((order) => (order.id === next.id ? next : order)) ?? null)
+                  queries.setQueryData<Order[]>(["orders"], (all) =>
+                    all?.map((order) => (order.id === next.id ? next : order)),
+                  )
                 }
               />
             </div>

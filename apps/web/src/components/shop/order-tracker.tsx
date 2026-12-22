@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useSession } from "@/components/account/session";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { api, messageOf } from "@/lib/api";
 import { clock, isActive, JOURNEY, rupees, STATUS } from "@/lib/format";
 import type { Order } from "@/lib/types";
@@ -57,6 +58,7 @@ export function OrderTracker({ initial, onChange }: { initial: Order; onChange?:
     try {
       const next = await api.cancelOrder(token, order.id);
       setOrder(next);
+      toast("Order cancelled");
       report.current?.(next);
     } catch (error) {
       setProblem(messageOf(error));
@@ -100,6 +102,7 @@ export function OrderTracker({ initial, onChange }: { initial: Order; onChange?:
               <span
                 className={cn(
                   "flex size-6 shrink-0 items-center justify-center rounded-full border-2",
+                  now && active && "pulse-ring",
                   cancelled
                     ? "border-destructive text-destructive"
                     : at

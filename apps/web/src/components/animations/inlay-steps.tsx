@@ -1,18 +1,16 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef, type ReactNode } from "react";
+
+import { gsap, whenMotionIsOk } from "./motion";
 
 /** Draws the silver line beside a list as it is read, lighting each item it reaches. */
 export function InlaySteps({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   useGSAP(
-    () => {
-      gsap.registerPlugin(ScrollTrigger);
-      const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
+    () =>
+      whenMotionIsOk(() => {
         gsap.from("[data-line]", {
           scaleY: 0,
           transformOrigin: "top",
@@ -26,9 +24,7 @@ export function InlaySteps({ children }: { children: ReactNode }) {
             scrollTrigger: { trigger: step, start: "top 72%", end: "top 52%", scrub: 0.3 },
           }),
         );
-      });
-      return () => media.revert();
-    },
+      }),
     { scope: root },
   );
   return (

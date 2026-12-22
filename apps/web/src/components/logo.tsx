@@ -9,6 +9,7 @@ export function Mark({ className }: { className?: string }) {
       <path d="M5 17h22c0 6.6-4.4 11-11 11S5 23.600 5 17Z" fill="currentColor" />
       <path d="M3.500 14.500h25" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       <path
+        className="steam"
         d="M16 11.500c-3.600-1.600-3.400-4 -.6-5 2.500-.9 2.300-2.900.4-3.500"
         stroke="var(--saffron)"
         strokeWidth="2.200"

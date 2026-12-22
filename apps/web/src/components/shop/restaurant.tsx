@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
+import { useState } from "react";
 
 import { useSession } from "@/components/account/session";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, messageOf } from "@/lib/api";
-import type { Menu, ToolDish, ToolRestaurant } from "@/lib/types";
+import type { ToolDish, ToolRestaurant } from "@/lib/types";
 
 import { DishCard, Rating } from "./dish";
 
@@ -16,7 +18,10 @@ export function RestaurantCard({ restaurant, dishes }: { restaurant: ToolRestaur
   const [menuOpen, setMenuOpen] = useState(false);
   const open = restaurant.is_open !== false;
   return (
-    <article className="rounded-xl border bg-card px-4 pt-4 pb-2" data-testid="restaurant">
+    <article
+      className="rounded-xl border bg-card px-4 pt-4 pb-2 transition-colors hover:border-silver/30"
+      data-testid="restaurant"
+    >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg leading-snug font-semibold break-words">{restaurant.name}</h3>
@@ -29,7 +34,7 @@ export function RestaurantCard({ restaurant, dishes }: { restaurant: ToolRestaur
           </p>
         </div>
         <Button variant="ghost" size="sm" className="-mr-2 text-silver" onClick={() => setMenuOpen(true)}>
-          Full menu
+          Full menu <ChevronRight className="-ml-1" aria-hidden />
         </Button>
       </header>
       {dishes.length > 0 && (
@@ -46,19 +51,11 @@ export function RestaurantCard({ restaurant, dishes }: { restaurant: ToolRestaur
 
 export function MenuDialog({ id, name, onClose }: { id: string; name: string; onClose: () => void }) {
   const { token } = useSession();
-  const [menu, setMenu] = useState<Menu | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  useEffect(() => {
-    if (!token) return;
-    let current = true;
-    api.menu(token, id).then(
-      (next) => current && setMenu(next),
-      (error) => current && setProblem(messageOf(error)),
-    );
-    return () => {
-      current = false;
-    };
-  }, [token, id]);
+  const { data: menu, error } = useQuery({
+    queryKey: ["menu", id],
+    queryFn: () => api.menu(token!, id),
+    enabled: Boolean(token),
+  });
 
   const safe = menu?.dishes.filter((dish) => dish.safe_for_you) ?? [];
   const unsafe = menu?.dishes.filter((dish) => !dish.safe_for_you) ?? [];
@@ -74,8 +71,8 @@ export function MenuDialog({ id, name, onClose }: { id: string; name: string; on
           </DialogDescription>
         </DialogHeader>
         <div className="overflow-y-auto overscroll-contain px-5 pb-5">
-          {problem && <p className="py-6 text-destructive">{problem}</p>}
-          {!menu && !problem && (
+          {error && <p className="py-6 text-destructive">{messageOf(error)}</p>}
+          {!menu && !error && (
             <div className="space-y-3 py-5">
               {[0, 1, 2, 3].map((n) => (
                 <Skeleton key={n} className="h-14" />

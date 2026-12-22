@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { Logo } from "@/components/logo";
+import { Logo, Mark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -23,29 +23,39 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b px-4 sm:px-6">
+      <header className="flex h-14 shrink-0 items-center border-b px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Main" className="flex items-center gap-1">
-          {LINKS.map(({ href, label, icon: Icon }) => {
-            const here = path.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-label={label}
-                aria-current={here ? "page" : undefined}
+      </header>
+      {/* One set of links: tabs under the thumb on phones, in the header from sm up. */}
+      <nav
+        aria-label="Main"
+        className="order-last grid shrink-0 grid-cols-4 border-t bg-background pb-[env(safe-area-inset-bottom)] sm:absolute sm:top-0 sm:right-6 sm:flex sm:h-14 sm:items-center sm:gap-1 sm:border-0 sm:pb-0 max-sm:[@media(max-height:28rem)]:hidden"
+      >
+        {LINKS.map(({ href, label, icon: Icon }) => {
+          const here = path.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={here ? "page" : undefined}
+              className={cn(
+                "group/tab flex h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:h-10 sm:flex-row sm:gap-2 sm:rounded-lg sm:px-3 sm:text-[0.95rem]",
+                here && "text-foreground sm:bg-secondary",
+              )}
+            >
+              <span
                 className={cn(
-                  "inline-flex h-10 items-center gap-2 rounded-lg px-2.5 text-[0.95rem] text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-3",
-                  here && "bg-secondary text-foreground",
+                  "grid h-7 w-14 place-items-center rounded-full transition-colors sm:size-auto",
+                  here && "max-sm:bg-primary max-sm:text-primary-foreground",
                 )}
               >
                 <Icon className="size-[1.125rem]" aria-hidden />
-                <span className="hidden sm:inline">{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </header>
+              </span>
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
       {token && me ? (
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       ) : (
@@ -58,7 +68,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Button>
             </>
           ) : (
-            <p className="text-muted-foreground">Opening your kitchen</p>
+            <>
+              <Mark className="steaming mx-auto size-14" />
+              <p className="mt-4 text-muted-foreground">Opening your kitchen</p>
+            </>
           )}
         </div>
       )}

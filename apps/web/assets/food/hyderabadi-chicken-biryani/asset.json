@@ -3,6 +3,11 @@
   "datasetExample": "D0083",
   "approved": true,
   "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+  "cutout": {
+    "source": "top.webp",
+    "area": { "left": 311, "top": 38, "width": 745, "height": 667 },
+    "tool": "scripts/build-food-images.mjs. No new generation"
+  },
   "views": {
     "front": {
       "source": "front.webp",

@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
 import { FoodImageSequence } from "@/components/animations/FoodImageSequence";
+import { HeroAnimation } from "@/components/animations/HeroAnimation";
 import { Mark } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { foodImages } from "@/lib/food-images";
+import { cn } from "@/lib/utils";
 
 import { StartLink } from "./start-link";
 
@@ -11,8 +13,15 @@ function Caption({ title, children, main = false }: { title: string; children: R
   const Heading = main ? "h1" : "h2";
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-      <Heading className="display max-w-[17ch] text-[clamp(2.5rem,5.6vw,6rem)]">{title}</Heading>
-      <div className="max-w-sm shrink-0 text-lg text-pretty lg:pb-2">{children}</div>
+      <Heading className={cn("display max-w-[17ch] text-[clamp(2.5rem,5.6vw,6rem)]", main && "rise-in")}>
+        {title}
+      </Heading>
+      <div
+        className={cn("max-w-sm shrink-0 text-lg text-pretty lg:pb-2", main && "rise-in")}
+        style={main ? { animationDelay: "120ms" } : undefined}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -40,7 +49,13 @@ const captions = [
 
 export function Hero() {
   const images = foodImages("hyderabadi-chicken-biryani");
-  if (images) return <FoodImageSequence images={images} captions={captions} />;
+  if (images) {
+    return (
+      <HeroAnimation>
+        <FoodImageSequence images={images} captions={captions} />
+      </HeroAnimation>
+    );
+  }
   return (
     <section
       className="relative flex min-h-svh items-end overflow-hidden px-4 pt-28 pb-8 sm:px-8 lg:px-12 lg:pb-12"

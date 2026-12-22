@@ -1,16 +1,25 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { FormProvider, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, PasswordField } from "@/components/ui/field";
 import { api, ApiError, messageOf } from "@/lib/api";
+import {
+  loginSchema,
+  signupSchema,
+  tasteDefaults,
+  toProfile,
+  type LoginValues,
+  type SignupValues,
+} from "@/lib/validations";
 
 import { useSession } from "./session";
-import { readTaste, TasteFields } from "./taste-fields";
+import { TasteFields } from "./taste-fields";
 
 /** Only paths on this site, so a crafted link cannot send people elsewhere after login. */
 export function safeNext(next: string | null) {
@@ -26,78 +35,110 @@ const explain = (error: unknown) => {
   return messageOf(error);
 };
 
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+/** Signs in with whatever the request returns, then leaves the page. */
+function useAuth() {
   const { token, signIn } = useSession();
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const signUp = mode === "signup";
-
   useEffect(() => {
     if (token) router.replace(safeNext(new URLSearchParams(location.search).get("next")));
   }, [token, router]);
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (busy) return;
-    const form = new FormData(event.currentTarget);
-    const account = { email: String(form.get("email")), password: String(form.get("password")) };
-    setBusy(true);
+  const enter = async (request: Promise<{ token: string }>) => {
     setProblem(null);
     try {
-      const { token: next } = signUp ? await api.signUp({ ...account, ...readTaste(form) }) : await api.logIn(account);
-      signIn(next);
+      signIn((await request).token);
     } catch (error) {
       setProblem(explain(error));
-      setBusy(false);
     }
   };
+  return { problem, enter };
+}
 
+function Submit({ busy, problem, children }: { busy: boolean; problem: string | null; children: ReactNode }) {
   return (
-    <form onSubmit={submit} className="space-y-6">
-      <div className="space-y-4">
-        <div>
-          <Label htmlFor="email" className="mb-1.5">
-            Email
-          </Label>
-          <Input id="email" name="email" type="email" autoComplete="email" required />
-        </div>
-        <div>
-          <Label htmlFor="password" className="mb-1.5">
-            Password
-          </Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={signUp ? "new-password" : "current-password"}
-            minLength={signUp ? 8 : undefined}
-            maxLength={128}
-            required
-            aria-describedby={signUp ? "password-hint" : undefined}
-          />
-          {signUp && (
-            <p id="password-hint" className="mt-1.5 text-sm text-muted-foreground">
-              At least 8 characters
-            </p>
-          )}
-        </div>
-      </div>
-      {signUp && <TasteFields />}
+    <>
       {problem && (
-        <p role="alert" className="text-destructive">
+        <p
+          role="alert"
+          className="animate-in rounded-lg border border-destructive/40 bg-destructive/10 p-3 duration-200 fade-in-0"
+        >
           {problem}
         </p>
       )}
       <Button type="submit" size="lg" className="w-full" disabled={busy}>
-        {signUp ? (busy ? "Creating your account" : "Create account") : busy ? "Logging in" : "Log in"}
+        {children}
       </Button>
+    </>
+  );
+}
+
+const linkStyle =
+  "rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
+export function LoginForm() {
+  const { problem, enter } = useAuth();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
+  return (
+    <form noValidate onSubmit={handleSubmit((values) => enter(api.logIn(values)))} className="space-y-5">
+      <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+      <PasswordField
+        label="Password"
+        autoComplete="current-password"
+        error={errors.password?.message}
+        {...register("password")}
+      />
+      <Submit busy={isSubmitting} problem={problem}>
+        {isSubmitting ? "Logging in" : "Log in"}
+      </Submit>
       <p className="text-center text-muted-foreground">
-        {signUp ? "Already have an account? " : "New here? "}
-        <Link href={signUp ? "/login" : "/signup"} className="text-foreground underline underline-offset-4">
-          {signUp ? "Log in" : "Create an account"}
+        New here?{" "}
+        <Link href="/signup" className={linkStyle}>
+          Create an account
         </Link>
       </p>
     </form>
+  );
+}
+
+export function SignupForm() {
+  const { problem, enter } = useAuth();
+  const form = useForm<SignupValues>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: { email: "", password: "", ...tasteDefaults() },
+  });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = form;
+  const submit = ({ email, password, ...taste }: SignupValues) =>
+    enter(api.signUp({ email, password, ...toProfile(taste) }));
+  return (
+    <FormProvider {...form}>
+      <form noValidate onSubmit={handleSubmit(submit)} className="space-y-6">
+        <Field label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+        <PasswordField
+          label="Password"
+          autoComplete="new-password"
+          hint="At least 8 characters"
+          error={errors.password?.message}
+          {...register("password")}
+        />
+        <TasteFields />
+        <Submit busy={isSubmitting} problem={problem}>
+          {isSubmitting ? "Creating your account" : "Create account"}
+        </Submit>
+        <p className="text-center text-muted-foreground">
+          Already have an account?{" "}
+          <Link href="/login" className={linkStyle}>
+            Log in
+          </Link>
+        </p>
+      </form>
+    </FormProvider>
   );
 }

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useSession } from "@/components/account/session";
+import { toast } from "@/components/ui/toast";
 import { api, ApiError, isUnreachable, messageOf } from "@/lib/api";
 import type { Cart, Order, Preview } from "@/lib/types";
 
@@ -84,13 +85,19 @@ function ShopState({ token, children }: { token: string | null; children: ReactN
   }, [token]);
 
   const change = useCallback(
-    async (key: string, action: (token: string) => Promise<Cart>, onError?: (error: ApiError) => boolean) => {
+    async (
+      key: string,
+      action: (token: string) => Promise<Cart>,
+      { onDone, onError }: { onDone?: (cart: Cart) => void; onError?: (error: ApiError) => boolean } = {},
+    ) => {
       if (!token || inFlight.current) return;
       inFlight.current = true;
       setChanging(key);
       setProblem(null);
       try {
-        setCart(await action(token));
+        const next = await action(token);
+        setCart(next);
+        onDone?.(next);
         // Any change to the cart cancels the approval, as it does on the server.
         setReview(null);
       } catch (error) {
@@ -105,15 +112,17 @@ function ShopState({ token, children }: { token: string | null; children: ReactN
 
   const add = useCallback(
     (dishId: string, quantity: number, replace: boolean) =>
-      change(
-        dishId,
-        (t) => api.changeItem(t, { dish_id: dishId, quantity, mode: "add", replace_cart: replace }),
-        (error) => {
+      change(dishId, (t) => api.changeItem(t, { dish_id: dishId, quantity, mode: "add", replace_cart: replace }), {
+        onDone: (cart) => {
+          const item = cart.items.find((line) => line.dish_id === dishId);
+          if (item) toast(`${item.name} is in your cart`);
+        },
+        onError: (error) => {
           if (error.code !== "CART_RESTAURANT_CONFLICT") return false;
           setConflict({ dishId, quantity, message: error.message });
           return true;
         },
-      ),
+      }),
     [change],
   );
 
@@ -205,7 +214,7 @@ function ShopState({ token, children }: { token: string | null; children: ReactN
       addDish: (dishId, quantity = 1) => add(dishId, quantity, false),
       setQuantity: (dishId, quantity) =>
         change(dishId, (t) => api.changeItem(t, { dish_id: dishId, quantity, mode: "set" })),
-      clear: () => change("all", api.emptyCart),
+      clear: () => change("all", api.emptyCart, { onDone: () => toast("Cart emptied") }),
       problem,
       setProblem,
       conflict,

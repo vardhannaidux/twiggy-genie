@@ -76,10 +76,10 @@ test.describe("accounts", () => {
     });
     await page.goto("/login?next=//evil.example/steal");
     await page.getByLabel("Email").fill(account.email);
-    await page.getByLabel("Password").fill("not the password");
+    await page.getByLabel("Password", { exact: true }).fill("not the password");
     await page.getByRole("button", { name: "Log in" }).click();
     await expect(page.locator("form").getByRole("alert")).toBeVisible();
-    await page.getByLabel("Password").fill(account.password);
+    await page.getByLabel("Password", { exact: true }).fill(account.password);
     await page.getByRole("button", { name: "Log in" }).click();
     // The crafted link does not leave the site.
     await expect(page).toHaveURL(/localhost:\d+\/genie$/);

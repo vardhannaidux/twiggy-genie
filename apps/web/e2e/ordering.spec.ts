@@ -7,7 +7,7 @@ test("a new person signs up, chats, confirms and tracks an order", async ({ page
   await page.getByRole("link", { name: "Create an account" }).click();
   await expect(page.getByRole("heading", { name: "Tell Genie how you eat" })).toBeVisible();
   await page.getByLabel("Email").fill(`e2e-${crypto.randomUUID()}@example.com`);
-  await page.getByLabel("Password").fill(crypto.randomUUID());
+  await page.getByLabel("Password", { exact: true }).fill(crypto.randomUUID());
   await page.getByText("Everything", { exact: true }).click();
   await page.getByText("Peanut", { exact: true }).click();
   await page.getByLabel("City").selectOption("Hyderabad");

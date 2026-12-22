@@ -32,17 +32,21 @@ export function FoodImageSequence({ images, captions }: Props) {
         aria-label="Introduction"
       >
         <div className="sticky top-0 h-svh min-h-[34rem] overflow-hidden motion-reduce:relative">
-          {views.map((view, index) => (
-            <Picture
-              key={view.view}
-              view={view}
-              first={index === 0}
-              className={cn(
-                "absolute inset-x-0 top-0 w-full object-cover will-change-transform max-lg:aspect-[4/5] max-lg:h-auto max-lg:mask-b-from-65% max-lg:portrait:max-h-[78svh] lg:inset-0 lg:h-full",
-                index > 0 && "invisible opacity-0 motion-reduce:hidden",
-              )}
-            />
-          ))}
+          <div className="settle-in absolute inset-0">
+            <div data-pointer className="absolute inset-0">
+              {views.map((view, index) => (
+                <Picture
+                  key={view.view}
+                  view={view}
+                  first={index === 0}
+                  className={cn(
+                    "absolute inset-x-0 top-0 w-full object-cover will-change-transform max-lg:aspect-[4/5] max-lg:h-auto max-lg:mask-b-from-65% max-lg:portrait:max-h-[78svh] lg:inset-0 lg:h-full",
+                    index > 0 && "invisible opacity-0 motion-reduce:hidden",
+                  )}
+                />
+              ))}
+            </div>
+          </div>
           <div className="absolute inset-0 bg-linear-to-t from-background from-8% via-background/70 via-35% to-transparent to-70% lg:via-background/45" />
           {captions.map((caption, index) => (
             <div
@@ -59,6 +63,13 @@ export function FoodImageSequence({ images, captions }: Props) {
           <p className="absolute top-18 right-4 rounded-md bg-background/65 px-2 py-1 text-xs text-silver sm:right-8 lg:right-12">
             AI-made illustration
           </p>
+          {/* How far through the four views you are. */}
+          <span
+            className="absolute top-1/2 right-4 h-28 w-px -translate-y-1/2 bg-silver/25 motion-reduce:hidden sm:right-8 lg:right-12"
+            aria-hidden
+          >
+            <span data-progress className="absolute inset-0 origin-top scale-y-0 bg-saffron" />
+          </span>
         </div>
       </section>
       <div className="hidden space-y-16 px-4 py-16 motion-reduce:block sm:px-8 lg:px-12">
@@ -73,7 +84,17 @@ export function FoodImageSequence({ images, captions }: Props) {
   );
 }
 
-function Picture({ view, first = false, className }: { view: FoodView; first?: boolean; className?: string }) {
+export function Picture({
+  view,
+  first = false,
+  frame = true,
+  className,
+}: {
+  view: FoodView;
+  first?: boolean;
+  frame?: boolean;
+  className?: string;
+}) {
   return (
     <picture className="contents">
       <source media="(min-width: 64rem)" srcSet={view.desktop} width={1600} height={900} />
@@ -87,7 +108,7 @@ function Picture({ view, first = false, className }: { view: FoodView; first?: b
         fetchPriority={first ? "high" : "low"}
         decoding={first ? "sync" : "async"}
         className={className}
-        data-frame={view.view}
+        data-frame={frame ? view.view : undefined}
       />
     </picture>
   );

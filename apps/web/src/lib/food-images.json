@@ -3,30 +3,31 @@
     "dish": "Hyderabadi Chicken Biryani",
     "approved": true,
     "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+    "bowl": "/assets/food/hyderabadi-chicken-biryani/bowl.webp",
     "views": [
       {
         "view": "front",
         "alt": "Chicken biryani in a dark clay bowl, seen from the front, with steam rising",
-        "desktop": "/food/hyderabadi-chicken-biryani/front-desktop.avif",
-        "mobile": "/food/hyderabadi-chicken-biryani/front-mobile.avif"
+        "desktop": "/assets/food/hyderabadi-chicken-biryani/front-desktop.avif",
+        "mobile": "/assets/food/hyderabadi-chicken-biryani/front-mobile.avif"
       },
       {
         "view": "side",
         "alt": "The same bowl of biryani from the side",
-        "desktop": "/food/hyderabadi-chicken-biryani/side-desktop.avif",
-        "mobile": "/food/hyderabadi-chicken-biryani/side-mobile.avif"
+        "desktop": "/assets/food/hyderabadi-chicken-biryani/side-desktop.avif",
+        "mobile": "/assets/food/hyderabadi-chicken-biryani/side-mobile.avif"
       },
       {
         "view": "top",
         "alt": "The same bowl of biryani from directly above, its round rim fully visible",
-        "desktop": "/food/hyderabadi-chicken-biryani/top-desktop.avif",
-        "mobile": "/food/hyderabadi-chicken-biryani/top-mobile.avif"
+        "desktop": "/assets/food/hyderabadi-chicken-biryani/top-desktop.avif",
+        "mobile": "/assets/food/hyderabadi-chicken-biryani/top-mobile.avif"
       },
       {
         "view": "close",
         "alt": "Close-up of saffron rice, masala chicken, fried onions and mint",
-        "desktop": "/food/hyderabadi-chicken-biryani/close-desktop.avif",
-        "mobile": "/food/hyderabadi-chicken-biryani/close-mobile.avif"
+        "desktop": "/assets/food/hyderabadi-chicken-biryani/close-desktop.avif",
+        "mobile": "/assets/food/hyderabadi-chicken-biryani/close-mobile.avif"
       }
     ]
   }

@@ -1,10 +1,11 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
-import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
+import { AnimatePresence, domAnimation, LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
 import { useState, useSyncExternalStore } from "react";
 
+import { Bowl } from "@/components/food/bowl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -76,6 +77,7 @@ function CartView() {
       <section data-testid="cart" data-count={0}>
         <h2 className="text-xl font-semibold">Your cart</h2>
         <p className="mt-1 text-muted-foreground">Empty for now. Dishes you add, or ask Genie to add, show up here.</p>
+        <Bowl sizes="12rem" className="mx-auto mt-12 size-48 opacity-25 grayscale" />
       </section>
     );
   }
@@ -92,25 +94,39 @@ function CartView() {
         </Button>
       </div>
       <ul className="mt-3 divide-y border-y">
-        {cart.items.map((item) => (
-          <li key={item.dish_id} className="py-3">
-            <p className="flex justify-between gap-3">
-              <span className="min-w-0 font-medium break-words">{item.name}</span>
-              <span className="tabular shrink-0">{rupees(item.line_total)}</span>
-            </p>
-            <div className="mt-2 flex items-center justify-between">
-              <span className="tabular text-sm text-muted-foreground">{rupees(item.unit_price)} each</span>
-              <Stepper dishId={item.dish_id} name={item.name} quantity={item.quantity} />
-            </div>
-            {item.unsafe_reasons.length > 0 && (
-              <p className="mt-1.5 text-sm text-destructive">Remove this: it {item.unsafe_reasons.join(" and ")}.</p>
-            )}
-          </li>
-        ))}
+        <AnimatePresence initial={false}>
+          {cart.items.map((item) => (
+            <m.li
+              key={item.dish_id}
+              className="overflow-hidden"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.24, ease: "easeOut" }}
+            >
+              <div className="py-3">
+                <p className="flex justify-between gap-3">
+                  <span className="min-w-0 font-medium break-words">{item.name}</span>
+                  <span className="tabular shrink-0">{rupees(item.line_total)}</span>
+                </p>
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="tabular text-sm text-muted-foreground">{rupees(item.unit_price)} each</span>
+                  <Stepper dishId={item.dish_id} name={item.name} quantity={item.quantity} />
+                </div>
+                {item.unsafe_reasons.length > 0 && (
+                  <p className="mt-1.5 text-sm text-destructive">
+                    Remove this: it {item.unsafe_reasons.join(" and ")}.
+                  </p>
+                )}
+              </div>
+            </m.li>
+          ))}
+        </AnimatePresence>
       </ul>
       <p className="mt-4 flex items-baseline justify-between">
         <span className="font-semibold">Total</span>
-        <span className="tabular text-2xl font-semibold" data-testid="cart-total">
+        {/* The key restarts the little jump whenever the total changes. */}
+        <span key={cart.total} className="bump tabular text-2xl font-semibold" data-testid="cart-total">
           {rupees(cart.total)}
         </span>
       </p>
@@ -164,7 +180,7 @@ function SmallScreenBar() {
   const count = cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
   if (!count && !attention && !problem) return null;
   return (
-    <div className="border-t bg-card p-3">
+    <div className="animate-in border-t bg-card px-3 py-2 duration-300 slide-in-from-bottom-4">
       <Button
         size="lg"
         variant={review ? "default" : "secondary"}
@@ -176,7 +192,7 @@ function SmallScreenBar() {
           {review ? "Check your order" : count ? "View cart" : placed ? "Track order" : "Something went wrong"}
         </span>
         {(count > 0 || review) && (
-          <span className="tabular">
+          <span key={count} className="bump tabular">
             {count} {count === 1 ? "item" : "items"}, {rupees(review?.preview.total ?? cart?.total ?? 0)}
           </span>
         )}
@@ -188,7 +204,10 @@ function SmallScreenBar() {
           if (!next) setDismissed(attention);
         }}
       >
-        <SheetContent side="bottom" className="max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-xl p-5">
+        <SheetContent
+          side="bottom"
+          className="max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        >
           <SheetTitle className="sr-only">Your order</SheetTitle>
           <SheetDescription className="sr-only">Cart, order review and tracking</SheetDescription>
           <div>

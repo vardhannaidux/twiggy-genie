@@ -22,6 +22,18 @@ export const ALLERGENS: Record<Allergen, string> = {
 // The cities in the dataset. Others are accepted, but have no restaurants.
 export const CITIES = ["Bengaluru", "Chennai", "Delhi", "Hyderabad", "Mumbai", "Pune"];
 
+// Every cuisine in the dataset.
+export const CUISINES = [
+  "Biryani",
+  "South Indian",
+  "North Indian",
+  "Chinese",
+  "Street Food",
+  "Seafood",
+  "Healthy",
+  "Desserts",
+];
+
 export const VEG_TYPES: Record<VegType, string> = { veg: "Veg", egg: "Contains egg", nonveg: "Non-veg" };
 
 export const SPICE = ["No heat", "Mild", "Gentle heat", "Medium heat", "Hot", "Very hot"];

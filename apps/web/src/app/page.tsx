@@ -1,10 +1,16 @@
 import { InlaySteps } from "@/components/animations/inlay-steps";
+import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { SmoothScroll } from "@/components/animations/smooth-scroll";
+import { SpinOnScroll } from "@/components/animations/SpinOnScroll";
+import { TextReveal } from "@/components/animations/TextReveal";
+import { Bowl } from "@/components/food/bowl";
+import { AskExamples } from "@/components/home/ask-examples";
 import { Hero } from "@/components/home/hero";
-import { AccountLink, StartLink } from "@/components/home/start-link";
-import { Logo } from "@/components/logo";
-import { API_URL } from "@/lib/api";
-import { foodImages } from "@/lib/food-images";
+import { RulesBento } from "@/components/home/rules-bento";
+import { SiteFooter } from "@/components/home/site-footer";
+import { SiteHeader } from "@/components/home/site-header";
+import { StartLink } from "@/components/home/start-link";
+import { TasteDemo } from "@/components/home/taste-demo";
 
 const STEPS = [
   {
@@ -29,40 +35,43 @@ const STEPS = [
   },
 ];
 
-const RULES = [
-  {
-    term: "Diet and allergies",
-    text: "Dishes that don’t fit your profile can’t enter your cart, no matter what the AI suggests. If an allergy can’t be checked, nothing is let through.",
-  },
-  { term: "Over ₹2,000", text: "You confirm twice. The same goes for anything above the budget you set." },
-  {
-    term: "One yes, one order",
-    text: "Each confirmation works once and only for the exact cart you saw. A double tap or a dropped connection can’t order again.",
-  },
-  {
-    term: "Real menus only",
-    text: "3,000 dishes from 120 restaurants in six cities, with their own prices, ratings and allergens. Genie can’t order a dish it hasn’t looked up.",
-  },
+const FACTS = [
+  { figure: "3,000", label: "dishes" },
+  { figure: "120", label: "restaurants" },
+  { figure: "6", label: "cities" },
 ];
 
 export default function Home() {
   return (
     <>
       <SmoothScroll />
-      <header className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between px-4 sm:px-8 lg:px-12">
-        <Logo />
-        <AccountLink />
-      </header>
+      <SiteHeader />
       <main>
         <Hero />
 
+        <section className="px-4 py-28 sm:px-8 lg:px-12 lg:py-44" aria-label="What Twiggy Genie is">
+          <TextReveal as="p" by="words" className="display max-w-[22ch] text-[clamp(2.25rem,5.4vw,5.5rem)]">
+            Most food apps give you a list to scroll. Genie gives you dinner that fits, then waits for your yes.
+          </TextReveal>
+          <ScrollReveal>
+            <dl className="mt-16 flex justify-between gap-6 sm:justify-start sm:gap-x-20 lg:mt-24 lg:justify-end lg:gap-x-24">
+              {FACTS.map(({ figure, label }) => (
+                <div key={label} data-reveal className="flex flex-col-reverse">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="display tabular text-4xl text-silver sm:text-5xl lg:text-6xl">{figure}</dd>
+                </div>
+              ))}
+            </dl>
+          </ScrollReveal>
+        </section>
+
         <section
           id="how"
-          className="grid gap-12 px-4 py-24 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:px-12 lg:py-40"
+          className="grid gap-12 px-4 pb-24 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:px-12 lg:pb-40"
         >
-          <h2 className="display self-start text-4xl sm:text-5xl lg:sticky lg:top-24 lg:text-6xl">
+          <TextReveal className="display self-start text-4xl sm:text-5xl lg:sticky lg:top-24 lg:text-6xl">
             From craving to doorstep
-          </h2>
+          </TextReveal>
           <InlaySteps>
             <ol className="space-y-14 pl-8 lg:space-y-24 lg:pl-12">
               {STEPS.map((step) => (
@@ -80,34 +89,20 @@ export default function Home() {
           </InlaySteps>
         </section>
 
-        <section className="bg-card px-4 py-24 sm:px-8 lg:px-12 lg:py-32">
-          <h2 className="display max-w-4xl text-4xl sm:text-5xl lg:text-6xl">
-            The rules hold, even when the AI is wrong
-          </h2>
-          <dl className="mt-14 divide-y border-y lg:mt-20">
-            {RULES.map((rule) => (
-              <div key={rule.term} className="grid gap-2 py-7 lg:grid-cols-[1fr_1.4fr] lg:gap-12 lg:py-9">
-                <dt className="text-2xl font-semibold">{rule.term}</dt>
-                <dd className="max-w-xl text-lg text-pretty text-muted-foreground">{rule.text}</dd>
-              </div>
-            ))}
-          </dl>
+        <section id="taste" className="bg-card px-4 py-24 sm:px-8 lg:px-12 lg:py-32">
+          <TextReveal className="display max-w-4xl text-4xl sm:text-5xl lg:text-6xl">
+            Tell it once, and it never forgets
+          </TextReveal>
+          <p className="mt-5 mb-12 max-w-xl text-lg text-pretty text-muted-foreground lg:mb-16">
+            Try it on twelve dishes from the real menu. What doesn’t fit is never offered, and you can see why.
+          </p>
+          <TasteDemo />
         </section>
 
-        <section className="grid items-center gap-10 px-4 py-24 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-12 lg:py-32">
-          <div>
-            <h2 className="display text-4xl sm:text-5xl">Bring your own AI</h2>
-            <p className="mt-5 max-w-lg text-lg text-pretty text-muted-foreground">
-              Twiggy speaks MCP, the open standard AI apps use to reach tools. Point any client that can send a request
-              header at this address, and the same eight tools and the same rules apply.
-            </p>
-          </div>
-          <pre className="overflow-x-auto rounded-xl border bg-card p-5 text-sm leading-relaxed text-silver">
-            {`POST ${API_URL}/mcp\nAuthorization: Bearer <your token>`}
-          </pre>
-        </section>
+        <AskExamples />
+        <RulesBento />
 
-        <section className="px-4 pt-16 pb-28 text-center sm:px-8 lg:pt-24 lg:pb-40">
+        <section className="relative overflow-hidden px-4 pt-28 text-center sm:px-8 lg:pt-40">
           <h2>
             <span
               lang="te"
@@ -120,14 +115,15 @@ export default function Home() {
           <div className="mt-9">
             <StartLink />
           </div>
+          {/* Only the top half of the bowl shows. The footer covers the rest. */}
+          <div className="mx-auto mt-16 h-[min(42vw,19rem)] w-[min(84vw,38rem)] lg:mt-20">
+            <SpinOnScroll>
+              <Bowl sizes="(min-width: 46rem) 38rem, 84vw" className="w-full" />
+            </SpinOnScroll>
+          </div>
         </section>
       </main>
-      <footer className="flex flex-col gap-2 border-t px-4 py-8 text-sm text-muted-foreground sm:px-8 lg:flex-row lg:justify-between lg:gap-12 lg:px-12">
-        <p>Twiggy Genie is a demonstration. No payment is taken and no food is delivered.</p>
-        {foodImages("hyderabadi-chicken-biryani") && (
-          <p>Food images are illustrations made with AI, not photographs of restaurant dishes.</p>
-        )}
-      </footer>
+      <SiteFooter />
     </>
   );
 }

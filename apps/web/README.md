@@ -1,6 +1,6 @@
 # Twiggy Genie web app
 
-Next.js 16, TypeScript, Tailwind CSS 4, shadcn/ui, GSAP with ScrollTrigger, Lenis and Motion.
+Next.js 16, TypeScript, Tailwind CSS 4, shadcn/ui, GSAP, Lenis, Motion, TanStack Query, React Hook Form and Zod.
 
 ## Set up
 
@@ -21,13 +21,15 @@ To deploy on Vercel, set the root directory to `apps/web` and `NEXT_PUBLIC_API_U
 
 | Page | What it does |
 |---|---|
-| `/` | Scroll-driven hero, how it works, the safety rules, MCP address |
+| `/` | Scroll-driven hero, how it works, a live taste demo, example requests, the safety rules, MCP address |
 | `/signup`, `/login` | Accounts, with diet, allergies, city and budget |
 | `/genie` | Chat with streamed answers, visible MCP tool calls, restaurant and dish cards |
-| `/menu` | Search and order without the AI, for when it is busy |
+| `/menu` | Search, filter and order without the AI, for when it is busy |
 | `/orders`, `/profile` | Tracking, cancelling, and changing diet or budget |
 
-The cart, order review and tracking sit in a side column on large screens and in a bottom sheet on small ones.
+The cart, order review and tracking sit in a side column on large screens and in a bottom sheet on small ones. Phones get their main links as tabs under the thumb.
+
+The taste demo works before sign-in, so it cannot ask the API. It uses twelve real dishes that `npm run sample` copies from the dataset. Its rules only illustrate the server's, and a browser test compares the two.
 
 ## How ordering stays safe
 
@@ -47,18 +49,29 @@ The login token is kept in `localStorage`, because the API uses bearer tokens an
 |---|---|
 | `FoodImageSequence.tsx` | Reusable: give it an image set and one caption for each view |
 | `food-sequence-timeline.ts` | The GSAP timeline: crossfade and turn, round reveal, then a zoom into the rice |
+| `HeroAnimation.tsx` | The hero's small answer to the mouse. Its entrance is CSS, so it shows before scripts load |
+| `TextReveal.tsx` | Headings that rise line by line, or words that light up with the scroll |
+| `ScrollReveal.tsx` | Brings in each `[data-reveal]` as it enters the screen |
+| `ParallaxSection.tsx` | A frame that opens while its picture drifts |
+| `SpinOnScroll.tsx` | The turning bowl at the end of the page |
 | `inlay-steps.tsx` | The silver line that draws itself beside the four steps |
+| `PageTransition.tsx` | The rise between pages, in CSS |
 | `smooth-scroll.tsx` | Lenis, on the home page only and never on touch screens |
+| `motion.ts` | Registers GSAP once, and runs animations only if the visitor accepts motion |
 
-The hero is pinned with CSS `position: sticky`, so nothing jumps while loading. With reduced motion, the views appear as ordinary still pictures. GSAP Flip is not used, because nothing needed it. The chat pages load no GSAP.
+GSAP Flip moves the dishes in the taste demo. GSAP Observer hides the header while reading down. The four views are a sequence of pictures, not a 360 degree turn.
+
+The hero is pinned with CSS `position: sticky`, so nothing jumps while loading. With reduced motion, the views appear as ordinary still pictures. The chat pages load no GSAP.
 
 ## Design
 
 The look comes from Bidri ware, blackened metal inlaid with silver, made in Bidar near Hyderabad. Surfaces are dark metal and thin lines are silver. Saffron marks the next thing to do. Type is Anek, an Indian type family, stretched wide for headings.
 
+The small dish drawings are silver inlay lines, drawn in code for each kind of dish (`src/components/food/dish-art.tsx`). They are not AI-made.
+
 ## AI-generated images
 
-**The food images are illustrations made with AI. They are not photographs of any restaurant's dish.** The site says so on the hero and in the footer.
+**The food images are illustrations made with AI. They are not photographs of any restaurant's dish.** The site says so on the pictures, in the footer, in the menu and under the chat.
 
 They show Hyderabadi Chicken Biryani, a real dish in the dataset. They were made on 22 December 2026 with free public tools and no paid credits.
 
@@ -68,6 +81,7 @@ They show Hyderabadi Chicken Biryani, a real dish in the dataset. They were made
 | Side | FLUX.1 Kontext [dev] | Front |
 | Top | FLUX.1 Kontext [dev] | Front |
 | Close-up | A crop of the front view, no new generation | Front |
+| Bowl | The top view cut out of its background by code | Top |
 
 - **Prompts and settings** are in `assets/food/hyderabadi-chicken-biryani/asset.json`.
 - **Mobile versions** extend the plain backdrop above and below the bowl, using code rather than AI.
@@ -75,7 +89,7 @@ They show Hyderabadi Chicken Biryani, a real dish in the dataset. They were made
 - **Approval:** the owner approved these four on 22 December 2026. New images appear on the site only when `"approved": true` is set in `asset.json`. Until then the hero has no pictures. To preview them locally, set `NEXT_PUBLIC_PREVIEW_UNAPPROVED_IMAGES=1`.
 - **Video:** none was made. The hero does not need one.
 
-To add or replace a dish, edit a folder in `assets/food` and run `npm run images`. It writes AVIF files at 16:9 and 4:5.
+To add or replace a dish, edit a folder in `assets/food` and run `npm run images`. It writes AVIF files at 16:9 and 4:5, and the cut-out bowl, to `public/assets/food`.
 
 ## Tests
 
@@ -88,7 +102,11 @@ They use your installed Chrome against the real API, MCP server and a private Po
 
 **Testing with the real AI** uses your Gemini quota. Start the backend with `USE_REAL_AI=1 uv run python apps/web/e2e/backend.py` from the repository root, then run `npm test -- real-ai --project=desktop` with `REAL_AI=1`.
 
-Results on 22 December 2026: 26 passed on desktop, tablet (820 px) and mobile (Pixel 7). The real AI conversation also passed. Tests ran in Chrome only, not Safari or Firefox.
+Results on 22 December 2026: 40 tests on desktop, tablet (820 px) and mobile (Pixel 7), and every one has passed, though not all in one run. In the last full run 37 passed and three order tests timed out while the computer was also running the backend's own tests. Repeated afterwards, the ordering tests passed 30 out of 30. Tests ran in Chrome only, not Safari or Firefox. The tests include automatic accessibility checks (axe, WCAG 2.2 AA) on every page, with motion reduced.
+
+The real AI conversation passed earlier that day, before the latest interface changes, and has not been repeated since.
+
+Lighthouse for the home page, on one development computer: performance 91 on mobile and 90 on desktop, layout shift 0, largest paint 1.6 s and 1.2 s. Accessibility is 97, because Lighthouse measures the contrast of words that have not lit up yet.
 
 ## Screenshots
 
@@ -97,3 +115,7 @@ Results on 22 December 2026: 26 passed on desktop, tablet (820 px) and mobile (P
 | Home | Chat | Second confirmation on a phone |
 |---|---|---|
 | ![Home page](screenshots/home-1-front-desktop.jpg) | ![Chat with search results](screenshots/genie-2-results-desktop.jpg) | ![Second confirmation](screenshots/genie-4-second-yes-mobile.jpg) |
+
+| Taste demo | Menu on a phone | Sign up |
+|---|---|---|
+| ![Taste demo](screenshots/home-taste-desktop.jpg) | ![Menu on a phone](screenshots/menu-added-mobile.jpg) | ![Sign up](screenshots/signup-desktop.jpg) |

@@ -4,6 +4,8 @@ import { ArrowUp, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { useSession } from "@/components/account/session";
+import { Bowl } from "@/components/food/bowl";
+import { Mark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { DIETS, rupees } from "@/lib/format";
 import type { Profile } from "@/lib/types";
@@ -63,7 +65,8 @@ export function Chat() {
 
 function Welcome({ profile, onPick }: { profile?: Profile; onPick: (text: string) => void }) {
   return (
-    <div className="pt-[8dvh] pb-8">
+    <div className="pt-[3dvh] pb-8">
+      <Bowl eager sizes="(min-width: 40rem) 13rem, 9rem" className="settle-in -ml-2 mb-6 size-36 sm:size-52" />
       <h1 className="display text-4xl sm:text-5xl">What are you hungry for?</h1>
       {profile && (
         <p className="mt-4 max-w-md text-muted-foreground">
@@ -90,7 +93,7 @@ function Message({ message, waiting }: { message: ChatMessage; waiting: boolean 
   if (message.role === "user") {
     return (
       <p
-        className="ml-auto w-fit max-w-[85%] rounded-xl rounded-br-sm bg-secondary px-4 py-2.5 break-words whitespace-pre-wrap"
+        className="ml-auto w-fit max-w-[85%] animate-in duration-300 fade-in-0 slide-in-from-bottom-2 rounded-xl rounded-br-sm bg-secondary px-4 py-2.5 break-words whitespace-pre-wrap"
         data-testid="user-message"
       >
         {message.text}
@@ -105,8 +108,8 @@ function Message({ message, waiting }: { message: ChatMessage; waiting: boolean 
         part.kind === "text" ? <RichText key={index} text={part.text} /> : <ToolCall key={index} run={part} />,
       )}
       {thinking && (
-        <p className="animate-pulse text-muted-foreground" role="status">
-          Genie is thinking
+        <p className="flex items-center gap-2.5 text-muted-foreground" role="status">
+          <Mark className="steaming size-7 text-silver" /> Genie is thinking
         </p>
       )}
       {message.error && (
@@ -142,7 +145,7 @@ function Composer({
     }
   };
   return (
-    <form onSubmit={submit} className="border-t bg-background px-4 py-3 sm:px-6">
+    <form onSubmit={submit} className="border-t bg-background px-4 pt-3 pb-2 sm:px-6">
       <div className="mx-auto flex max-w-2xl items-end gap-2">
         {onStartOver && (
           <Button
@@ -171,6 +174,9 @@ function Composer({
           <ArrowUp className="size-5" />
         </Button>
       </div>
+      <p className="mx-auto mt-2 max-w-2xl text-xs text-muted-foreground [@media(max-height:36rem)]:hidden">
+        Nothing is ordered until you confirm. Dish pictures are illustrations.
+      </p>
     </form>
   );
 }

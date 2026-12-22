@@ -62,11 +62,24 @@ async function fit(input, size, { centre = 0.5, keepWidth } = {}) {
     .toBuffer();
 }
 
+/** Lifts a round bowl off its background, so it can float over any page. The view is never quite a true circle. */
+async function cutOut(input, { left, top, width, height }, size) {
+  const disc = Buffer.from(`<svg width="${size}" height="${size}"><circle cx="50%" cy="50%" r="49.2%"/></svg>`);
+  const square = await sharp(input)
+    .extract({ left, top, width, height })
+    .resize(size, size, { fill: "fill" })
+    .ensureAlpha()
+    .composite([{ input: disc, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+  return sharp(square).webp({ quality: 80, effort: 6 }).toBuffer();
+}
+
 const manifest = {};
 for (const dish of await readdir(assets)) {
   const folder = path.join(assets, dish);
   const asset = JSON.parse(await readFile(path.join(folder, "asset.json"), "utf8"));
-  const output = path.join(root, "public/food", dish);
+  const output = path.join(root, "public/assets/food", dish);
   await mkdir(output, { recursive: true });
   const views = await Promise.all(
     Object.entries(asset.views).map(async ([view, info]) => {
@@ -80,13 +93,18 @@ for (const dish of await readdir(assets)) {
           kernel: "lanczos3",
         });
         const buffer = await image.avif({ quality: 52, effort: 6 }).toBuffer();
-        files[shape] = `/food/${dish}/${view}-${shape}.avif`;
+        files[shape] = `/assets/food/${dish}/${view}-${shape}.avif`;
         await writeFile(path.join(root, "public", files[shape]), buffer);
         console.log(files[shape], `${Math.round(buffer.length / 1024)} KB`);
       }
       return { view, alt: info.alt, ...files };
     }),
   );
-  manifest[dish] = { dish: asset.dish, approved: asset.approved, disclosure: asset.disclosure, views };
+  const bowl = `/assets/food/${dish}/bowl.webp`;
+  await writeFile(
+    path.join(root, "public", bowl),
+    await cutOut(path.join(folder, asset.cutout.source), asset.cutout.area, 720),
+  );
+  manifest[dish] = { dish: asset.dish, approved: asset.approved, disclosure: asset.disclosure, bowl, views };
 }
 await writeFile(path.join(root, "src/lib/food-images.json"), JSON.stringify(manifest, null, 2) + "\n");

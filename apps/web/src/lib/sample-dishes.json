@@ -1,0 +1,142 @@
+[
+  {
+    "id": "D0680",
+    "name": "Hyderabadi Chicken Biryani",
+    "veg_type": "nonveg",
+    "jain_friendly": false,
+    "allergens": [],
+    "price": 409,
+    "restaurant": "Urban Express 28",
+    "city": "Hyderabad"
+  },
+  {
+    "id": "D1804",
+    "name": "Paneer Butter Masala",
+    "veg_type": "veg",
+    "jain_friendly": true,
+    "allergens": [
+      "dairy"
+    ],
+    "price": 409,
+    "restaurant": "Tadka Cafe 73",
+    "city": "Bengaluru"
+  },
+  {
+    "id": "D2226",
+    "name": "Masala Dosa",
+    "veg_type": "veg",
+    "jain_friendly": false,
+    "allergens": [],
+    "price": 409,
+    "restaurant": "Tiffin Junction 90",
+    "city": "Chennai"
+  },
+  {
+    "id": "D2476",
+    "name": "Egg Biryani",
+    "veg_type": "egg",
+    "jain_friendly": false,
+    "allergens": [
+      "egg"
+    ],
+    "price": 228,
+    "restaurant": "Masala Point 100",
+    "city": "Hyderabad"
+  },
+  {
+    "id": "D2978",
+    "name": "Veg Hakka Noodles",
+    "veg_type": "veg",
+    "jain_friendly": false,
+    "allergens": [
+      "gluten",
+      "soy"
+    ],
+    "price": 231,
+    "restaurant": "Urban Point 120",
+    "city": "Chennai"
+  },
+  {
+    "id": "D2155",
+    "name": "Peanut Chikki",
+    "veg_type": "veg",
+    "jain_friendly": true,
+    "allergens": [
+      "peanut"
+    ],
+    "price": 151,
+    "restaurant": "Dosa Co 87",
+    "city": "Delhi"
+  },
+  {
+    "id": "D0526",
+    "name": "Prawn Curry",
+    "veg_type": "nonveg",
+    "jain_friendly": false,
+    "allergens": [
+      "shellfish"
+    ],
+    "price": 395,
+    "restaurant": "Tiffin Express 22",
+    "city": "Hyderabad"
+  },
+  {
+    "id": "D2153",
+    "name": "Gulab Jamun",
+    "veg_type": "veg",
+    "jain_friendly": false,
+    "allergens": [
+      "dairy",
+      "gluten"
+    ],
+    "price": 151,
+    "restaurant": "Dosa Co 87",
+    "city": "Delhi"
+  },
+  {
+    "id": "D2329",
+    "name": "Millet Khichdi",
+    "veg_type": "veg",
+    "jain_friendly": true,
+    "allergens": [],
+    "price": 322,
+    "restaurant": "Spice House 94",
+    "city": "Hyderabad"
+  },
+  {
+    "id": "D2001",
+    "name": "Chole Bhature",
+    "veg_type": "veg",
+    "jain_friendly": false,
+    "allergens": [
+      "gluten"
+    ],
+    "price": 272,
+    "restaurant": "Sweet Kitchen 81",
+    "city": "Delhi"
+  },
+  {
+    "id": "D1703",
+    "name": "Pani Puri",
+    "veg_type": "veg",
+    "jain_friendly": false,
+    "allergens": [
+      "gluten"
+    ],
+    "price": 143,
+    "restaurant": "Dragon Kitchen 69",
+    "city": "Delhi"
+  },
+  {
+    "id": "D0730",
+    "name": "Quinoa Salad",
+    "veg_type": "veg",
+    "jain_friendly": true,
+    "allergens": [
+      "tree_nut"
+    ],
+    "price": 338,
+    "restaurant": "Green Express 30",
+    "city": "Chennai"
+  }
+]

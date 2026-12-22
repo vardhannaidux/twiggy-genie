@@ -23,6 +23,7 @@ const visibleFrame = (page: Page) =>
     );
 
 test("home: the dish changes angle with the scroll @layout", async ({ page }, info) => {
+  test.setTimeout(45_000);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await fits(page);
@@ -53,14 +54,16 @@ test("home: the dish changes angle with the scroll @layout", async ({ page }, in
   }
   for (const [name, heading] of [
     ["steps", "From craving to doorstep"],
-    ["rules", /The rules hold/],
+    ["taste", "Masala Dosa"],
+    ["ask", /Plain words in/],
+    ["rules", "One yes, one order"],
     ["mcp", "Bring your own AI"],
     ["end", /Telugu/],
   ] as const) {
     await page
       .getByRole("heading", { name: heading })
       .evaluate((h) => h.scrollIntoView({ block: "center", behavior: "instant" }));
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1100);
     await shot(page, info, `home-${name}`);
   }
 });
@@ -91,6 +94,10 @@ test("accounts, menu, orders and profile fit @layout", async ({ page }, info) =>
   await expect(page.getByTestId("restaurant").first()).toBeVisible();
   await fits(page);
   await shot(page, info, "menu");
+  await page.getByRole("button", { name: /^Add / }).first().click();
+  await expect(page.getByTestId("toaster")).toContainText("is in your cart");
+  await fits(page);
+  await shot(page, info, "menu-added");
   await page.goto("/profile");
   await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
   await fits(page);
@@ -98,6 +105,7 @@ test("accounts, menu, orders and profile fit @layout", async ({ page }, info) =>
 });
 
 test("chat, review and tracking fit @layout", async ({ page }, info) => {
+  test.setTimeout(45_000);
   await signedIn(page, { budget: 900, allergens: ["peanuts"] });
   await page.goto("/genie");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

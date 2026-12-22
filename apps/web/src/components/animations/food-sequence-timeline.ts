@@ -1,9 +1,4 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
-// Phone address bars resize the page while scrolling. Recalculating then would make it jump.
-ScrollTrigger.config({ ignoreMobileResize: true });
+import { gsap } from "./motion";
 
 const MOVE = 1; // One transition, in timeline units.
 const HOLD = 0.55; // Time to read before the next one.
@@ -81,6 +76,7 @@ export function buildFoodSequence(section: HTMLElement) {
       at += MOVE + HOLD;
     });
     tl.to({}, { duration: HOLD * 0.4 });
+    tl.fromTo(section.querySelectorAll("[data-progress]"), { scaleY: 0 }, { scaleY: 1, duration: tl.duration() }, 0);
   });
   return () => media.revert();
 }

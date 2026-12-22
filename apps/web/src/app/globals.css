@@ -116,3 +116,81 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Lines cut by TextReveal need room for letters that hang below the line, such as g and y. */
+.reveal-line-mask {
+  margin-bottom: -0.16em;
+}
+.reveal-line {
+  padding-bottom: 0.16em;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.page-in {
+  animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes settle-in {
+  from {
+    transform: scale(1.1);
+  }
+}
+.settle-in {
+  animation: settle-in 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+.rise-in {
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* The logo's steam. It curls while something is loading, or when a link around it is hovered. */
+@keyframes steam {
+  50% {
+    transform: translateY(-1.5px) skewX(9deg);
+  }
+}
+.steam {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+.steaming .steam,
+a:hover > svg > .steam {
+  animation: steam 1.3s ease-in-out infinite;
+}
+
+/* A small jump when a total or a count changes. */
+@keyframes bump {
+  35% {
+    transform: scale(1.12);
+    color: var(--saffron);
+  }
+}
+.bump {
+  display: inline-block;
+  transform-origin: right;
+  animation: bump 0.4s ease-out;
+}
+
+/* Marks the step an order is at now. */
+@keyframes pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(121 199 155 / 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 0.6rem rgb(121 199 155 / 0);
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 1.8s ease-out infinite;
+}
