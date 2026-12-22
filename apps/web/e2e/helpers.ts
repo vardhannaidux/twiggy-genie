@@ -1,6 +1,6 @@
 import { expect, test as base, type Page } from "@playwright/test";
 
-export const API = "http://127.0.0.1:8010";
+export const API = process.env.API_URL ?? "http://127.0.0.1:8010";
 
 /** Fails any test whose page logs an error, throws, or gets an unexpected failed response. */
 export const test = base.extend<{ allow: RegExp }>({

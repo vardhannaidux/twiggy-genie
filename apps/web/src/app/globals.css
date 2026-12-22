@@ -191,6 +191,9 @@ a:hover > svg > .steam {
     box-shadow: 0 0 0 0.6rem rgb(121 199 155 / 0);
   }
 }
+.listening {
+  animation: pulse-ring 1.2s ease-out infinite;
+}
 .pulse-ring {
   animation: pulse-ring 1.8s ease-out infinite;
 }

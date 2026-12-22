@@ -12,10 +12,18 @@ export type Profile = {
   allergens: Allergen[];
   unverified_allergens: string[];
   city: string | null;
+  /** House, street and area. Missing from servers older than this field. */
+  address?: string | null;
   budget: number | null;
 };
 export type Me = { id: string; email: string | null; profile: Profile };
-export type ProfileInput = { diet: Diet; allergens: string[]; city: string | null; budget: number | null };
+export type ProfileInput = {
+  diet: Diet;
+  allergens: string[];
+  city: string | null;
+  address: string | null;
+  budget: number | null;
+};
 
 export type Dish = {
   id: string;
@@ -97,6 +105,9 @@ export type Order = {
   placed_at: string;
   events: { status: OrderStatus; at: string }[];
 };
+
+/** Something this person has ordered before and can order again. */
+export type UsualDish = { dish: Dish; restaurant_id: string; restaurant_name: string; times_ordered: number };
 
 export type PlaceOrderResult = {
   status: "placed" | "reconfirmation_required";

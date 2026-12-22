@@ -11,6 +11,7 @@ test("a new person signs up, chats, confirms and tracks an order", async ({ page
   await page.getByText("Everything", { exact: true }).click();
   await page.getByText("Peanut", { exact: true }).click();
   await page.getByLabel("City").selectOption("Hyderabad");
+  await page.getByLabel(/Delivery address/).fill("Flat 4, Lake View Road");
   await page.getByLabel(/Budget/).fill("1500");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/genie$/);
@@ -27,10 +28,15 @@ test("a new person signs up, chats, confirms and tracks an order", async ({ page
   // Nothing is ordered before the yes.
   await expect(page.getByTestId("review")).toHaveAttribute("data-stage", "first");
   await expect(page.getByTestId("tracker")).toHaveCount(0);
+  await expect(page.getByTestId("review")).toContainText("Flat 4, Lake View Road, Hyderabad");
 
   await page.getByTestId("confirm-order").click();
   await expect(page.getByTestId("tracker")).toHaveAttribute("data-status", "PLACED");
+  // The status changes by itself in both places, without asking for it.
+  const inChat = page.getByTestId("genie-message").getByTestId("order-card");
+  await expect(inChat).toHaveAttribute("data-status", "PLACED");
   await expect(page.getByTestId("tracker")).toHaveAttribute("data-status", "ACCEPTED", { timeout: 25_000 });
+  await expect(inChat).toHaveAttribute("data-status", "ACCEPTED");
   await page.getByRole("link", { name: "Orders" }).click();
   await expect(page.getByTestId("tracker")).toHaveAttribute("data-status", "ACCEPTED");
 });

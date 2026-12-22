@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Clock, MapPin, ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,15 @@ export function OrderReview({ review }: { review: Review }) {
             <MapPin className="mt-0.5 size-4 text-silver" aria-hidden />
             <span className="sr-only">Deliver to</span>
           </dt>
-          <dd>{preview.delivery_address}</dd>
+          <dd className="min-w-0 flex-1 break-words">{preview.delivery_address}</dd>
+          <dd>
+            <Link
+              href="/profile"
+              className="rounded-sm text-sm text-silver underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              Change<span className="sr-only"> address</span>
+            </Link>
+          </dd>
         </div>
         {preview.eta_minutes ? (
           <div className="flex items-start gap-2.5">

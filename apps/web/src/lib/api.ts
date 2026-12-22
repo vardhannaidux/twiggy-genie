@@ -9,6 +9,7 @@ import type {
   Preview,
   ProfileInput,
   SearchResult,
+  UsualDish,
 } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -99,6 +100,12 @@ export const api = {
     json<PlaceOrderResult>("POST", "/api/orders", token, { confirmation_id }),
   orders: (token: string) => json<Order[]>("GET", "/api/orders", token),
   order: (token: string, id: string) => json<Order>("GET", `/api/orders/${encodeURIComponent(id)}`, token),
+  /** The order now and at every change, until it is delivered or cancelled. */
+  orderEvents: async function* (token: string, id: string, signal: AbortSignal): AsyncGenerator<Order> {
+    const response = await send(`/api/orders/${encodeURIComponent(id)}/events`, { token, signal });
+    for await (const { event, data } of readEvents(response)) if (event === "order") yield data as Order;
+  },
+  usual: (token: string) => json<UsualDish[]>("GET", "/api/me/usual", token),
   cancelOrder: (token: string, id: string) =>
     json<Order>("POST", `/api/orders/${encodeURIComponent(id)}/cancel`, token),
 
@@ -112,13 +119,19 @@ export const api = {
 /** Reads the agent's server-sent events. fetch is used because EventSource cannot send a token. */
 async function* stream(path: string, token: string, body: object): AsyncGenerator<AgentEvent> {
   const response = await send(path, { method: "POST", token, body: JSON.stringify(body) });
+  for await (const event of readEvents(response)) yield event as AgentEvent;
+}
+
+type RawEvent = { event: string; data: unknown };
+
+async function* readEvents(response: Response): AsyncGenerator<RawEvent> {
   if (!response.body) return;
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   try {
     while (true) {
       const { done, value } = await reader.read().catch(() => {
-        throw new ApiError(0, "UNREACHABLE", "The connection dropped before Genie finished.");
+        throw new ApiError(0, "UNREACHABLE", "The connection dropped before the answer was complete.");
       });
       if (done) return;
       buffer += value;
@@ -134,12 +147,12 @@ async function* stream(path: string, token: string, body: object): AsyncGenerato
   }
 }
 
-export function parseEvent(block: string): AgentEvent | null {
+export function parseEvent(block: string): RawEvent | null {
   let event = "";
   let data = "";
   for (const line of block.split("\n")) {
     if (line.startsWith("event: ")) event = line.slice(7);
     else if (line.startsWith("data: ")) data += line.slice(6);
   }
-  return event && data ? ({ event, data: JSON.parse(data) } as AgentEvent) : null;
+  return event && data ? { event, data: JSON.parse(data) } : null;
 }

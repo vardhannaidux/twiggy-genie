@@ -56,7 +56,8 @@ export function AskExamples() {
             ))}
           </ol>
           <p data-reveal className="mt-6 max-w-lg text-lg text-pretty text-muted-foreground">
-            Your saved diet and allergies apply to every search, even when you forget to mention them.
+            You can speak, or mix Hindi and English. Your saved diet and allergies apply to every search, even when you
+            forget to mention them.
           </p>
         </ScrollReveal>
       </div>

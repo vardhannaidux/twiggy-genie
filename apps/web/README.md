@@ -15,17 +15,17 @@ npm run dev
 
 Open http://localhost:3000. `NEXT_PUBLIC_API_URL` is the backend's address and is fixed when the app is built.
 
-To deploy on Vercel, set the root directory to `apps/web` and `NEXT_PUBLIC_API_URL` to the backend's HTTPS address. **Not deployed yet.**
+Live at https://twiggy-genie-blond.vercel.app. Vercel deploys it from `main`, with the root directory set to `apps/web` and `NEXT_PUBLIC_API_URL` set to the backend's HTTPS address.
 
 ## Pages
 
 | Page | What it does |
 |---|---|
 | `/` | Scroll-driven hero, how it works, a live taste demo, example requests, the safety rules, MCP address |
-| `/signup`, `/login` | Accounts, with diet, allergies, city and budget |
-| `/genie` | Chat with streamed answers, visible MCP tool calls, restaurant and dish cards |
+| `/signup`, `/login` | Accounts, with diet, allergies, address, city and budget |
+| `/genie` | Chat with streamed answers, visible MCP tool calls, restaurant and dish cards, a live order card, voice, and a "My usual" shortcut |
 | `/menu` | Search, filter and order without the AI, for when it is busy |
-| `/orders`, `/profile` | Tracking, cancelling, and changing diet or budget |
+| `/orders`, `/profile` | Tracking, cancelling, and changing diet, address or budget |
 
 The cart, order review and tracking sit in a side column on large screens and in a bottom sheet on small ones. Phones get their main links as tabs under the thumb.
 
@@ -42,6 +42,16 @@ The server enforces every rule. The app adds these:
 - Restaurant and AI text is only ever shown as plain text. A content security policy lets the page contact this site and the backend only.
 
 The login token is kept in `localStorage`, because the API uses bearer tokens and no cookies. A script running on the page could read it, which is why the two points above matter.
+
+## Live tracking
+
+After an order, the server sends each status change to the page through one stream (`/api/orders/{id}/events`). The chat card and the tracker share it. If the stream cannot open, the page asks every five seconds instead.
+
+## Voice
+
+The microphone button turns speech into text in the message box, in English or Hindi. It never sends by itself, so you can check the words first. "Read replies aloud" is off until you turn it on.
+
+This uses the browser's own speech tools, with no extra key or cost. Some browsers, including Chrome, may send the sound to their maker's servers to recognise it. Browsers that cannot listen do not show the button.
 
 ## Animation
 
@@ -104,7 +114,9 @@ They use your installed Chrome against the real API, MCP server and a private Po
 
 **Testing with the real AI** uses your Gemini quota. Start the backend with `USE_REAL_AI=1 uv run python apps/web/e2e/backend.py` from the repository root, then run `npm test -- real-ai --project=desktop` with `REAL_AI=1`.
 
-Results on 22 December 2026: 40 tests on desktop, tablet (820 px) and mobile (Pixel 7), and every one has passed, though not all in one run. In the last full run 37 passed and three order tests timed out while the computer was also running the backend's own tests. Repeated afterwards, the ordering tests passed 30 out of 30. Tests ran in Chrome only, not Safari or Firefox. The tests include automatic accessibility checks (axe, WCAG 2.2 AA) on every page, with motion reduced.
+To run beside another copy, set `PORT` and `E2E_DATABASE` (such as `.cache/web-postgres-2`) for the backend, and `API_URL` and `WEB_URL` for the build and tests.
+
+Results on 22 December 2026: all 49 tests passed on desktop, tablet (820 px) and mobile (Pixel 7), run in groups. Tests ran in Chrome only, not Safari or Firefox. The voice tests use a stand-in for the speech engine, so a real microphone has not been tested. The tests include automatic accessibility checks (axe, WCAG 2.2 AA) on every page, with motion reduced.
 
 The real AI conversation passed earlier that day, before the latest interface changes, and has not been repeated since.
 

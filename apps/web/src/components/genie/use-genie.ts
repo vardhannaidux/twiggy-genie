@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { savedConversation, useSession } from "@/components/account/session";
 import { useShop } from "@/components/shop/use-shop";
 import { api, ApiError, isUnreachable, messageOf } from "@/lib/api";
-import type { AgentEvent, ToolResult } from "@/lib/types";
+import { isActive } from "@/lib/format";
+import type { AgentEvent, Order, ToolResult } from "@/lib/types";
 
 export type ToolRun = {
   kind: "tool";
@@ -17,7 +18,9 @@ export type ToolRun = {
   result?: ToolResult;
 };
 export type TextPart = { kind: "text"; text: string };
-export type Part = ToolRun | TextPart;
+/** A placed order, shown with its live status. */
+export type OrderPart = { kind: "order"; order: Order };
+export type Part = ToolRun | TextPart | OrderPart;
 export type ChatMessage = { role: "user"; text: string } | { role: "genie"; parts: Part[]; error?: string };
 
 /** Applies one event to Genie's message. Pure, so it can be tested alone. */
@@ -70,6 +73,12 @@ export function useGenie() {
       ),
     );
     setReview(saved.preview ? { preview: saved.preview, via: "genie" } : null);
+    if (saved.last_order_id) {
+      const order = await api.order(token, saved.last_order_id).catch(() => null);
+      if (order && isActive(order.status)) {
+        setMessages((all) => [...all, { role: "genie", parts: [{ kind: "order", order }] }]);
+      }
+    }
     return saved;
   }, [token, setReview]);
 
@@ -117,6 +126,15 @@ export function useGenie() {
             case "order":
               setPlaced(item.data);
               setReview(null);
+              // Tracking or cancelling later sends the order again. The first card already follows it.
+              setMessages((all) => {
+                const last = all.at(-1);
+                const shown = all.some(
+                  (m) => m.role === "genie" && m.parts.some((p) => p.kind === "order" && p.order.id === item.data.id),
+                );
+                if (shown || last?.role !== "genie") return all;
+                return [...all.slice(0, -1), { ...last, parts: [...last.parts, { kind: "order", order: item.data }] }];
+              });
               await reloadCart();
               break;
             case "error":

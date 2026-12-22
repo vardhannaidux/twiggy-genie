@@ -8,61 +8,39 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { api, messageOf } from "@/lib/api";
 import { clock, isActive, JOURNEY, rupees, STATUS } from "@/lib/format";
+import { useLiveOrder, useMinutesLeft } from "@/lib/live-order";
 import type { Order } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const POLL_MS = 5000;
 
 /** Follows one order. The status always comes from the server. */
 export function OrderTracker({ initial, onChange }: { initial: Order; onChange?: (order: Order) => void }) {
   const { token } = useSession();
-  const [order, setOrder] = useState(initial);
-  const [problem, setProblem] = useState<string | null>(null);
+  const { order, receivedAt, problem: lost, publish } = useLiveOrder(token, initial);
+  const minutes = useMinutesLeft(order, receivedAt);
+  const [failed, setFailed] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const active = isActive(order.status);
+  const problem = failed ?? lost;
   const report = useRef(onChange);
   useEffect(() => {
     report.current = onChange;
   }, [onChange]);
-
-  const active = isActive(order.status);
   useEffect(() => {
-    if (!token || !active) return;
-    let current = true;
-    const look = async () => {
-      // A hidden page does not need news, and asking would keep the free database awake.
-      if (document.hidden) return;
-      try {
-        const next = await api.order(token, initial.id);
-        if (!current) return;
-        setOrder(next);
-        setProblem(null);
-        report.current?.(next);
-      } catch (error) {
-        if (current) setProblem(messageOf(error));
-      }
-    };
-    const timer = setInterval(look, POLL_MS);
-    document.addEventListener("visibilitychange", look);
-    return () => {
-      current = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", look);
-    };
-  }, [token, active, initial.id]);
+    if (order !== initial) report.current?.(order);
+  }, [order, initial]);
 
   const cancel = async () => {
     if (!token) return;
     setCancelling(true);
-    setProblem(null);
+    setFailed(null);
     try {
       const next = await api.cancelOrder(token, order.id);
-      setOrder(next);
+      publish(next);
       toast("Order cancelled");
-      report.current?.(next);
     } catch (error) {
-      setProblem(messageOf(error));
-      await api.order(token, order.id).then(setOrder, () => undefined);
+      setFailed(messageOf(error));
+      await api.order(token, order.id).then(publish, () => undefined);
     } finally {
       setCancelling(false);
       setAsking(false);
@@ -77,9 +55,9 @@ export function OrderTracker({ initial, onChange }: { initial: Order; onChange?:
         <h2 className="text-xl font-semibold">{STATUS[order.status].label}</h2>
         <p className="text-muted-foreground">{STATUS[order.status].detail}</p>
       </div>
-      {active && order.minutes_remaining !== null && (
+      {minutes !== null && (
         <p className="display tabular mt-4 text-5xl">
-          {order.minutes_remaining}
+          {minutes}
           <span className="ml-1.5 text-lg font-medium tracking-normal text-muted-foreground">min to go</span>
         </p>
       )}

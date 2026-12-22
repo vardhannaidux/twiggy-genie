@@ -8,7 +8,7 @@ import { ALLERGENS, CITIES, DIETS } from "@/lib/format";
 import type { Diet, Profile } from "@/lib/types";
 import type { TasteValues } from "@/lib/validations";
 
-/** Diet, allergies, city and budget. Used at sign-up and in the profile, inside a FormProvider. */
+/** Diet, allergies, city, address and budget. Used at sign-up and in the profile, inside a FormProvider. */
 export function TasteFields({ profile }: { profile?: Profile }) {
   const {
     register,
@@ -68,6 +68,15 @@ export function TasteFields({ profile }: { profile?: Profile }) {
           </p>
         )}
       </fieldset>
+      <Field
+        label="Delivery address (optional)"
+        hint="House, street and area. Without one, orders go to the city centre."
+        placeholder="Flat 4, Lake View Road, Madhapur"
+        autoComplete="street-address"
+        maxLength={160}
+        error={errors.address?.message}
+        {...register("address")}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="city" className="mb-1.5">

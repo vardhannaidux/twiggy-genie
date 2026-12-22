@@ -1,7 +1,8 @@
 """The real backend for browser tests: real API, MCP server and PostgreSQL. Only the AI is scripted.
 
 Run from the repository root: uv run python apps/web/e2e/backend.py
-It keeps its own database in .cache/web-postgres and never reads DATABASE_URL.
+It keeps its own database in .cache/web-postgres and never reads DATABASE_URL. To run a second
+one beside it, set PORT and E2E_DATABASE (another folder), and API_URL for the build and tests.
 """
 
 import json
@@ -101,7 +102,7 @@ class KeywordModel:
 
 
 def main() -> None:
-    data = ROOT / ".cache/web-postgres"
+    data = ROOT / os.environ.get("E2E_DATABASE", ".cache/web-postgres")
     data.mkdir(parents=True, exist_ok=True)
     server = pixeltable_pgserver.get_server(data, cleanup_mode="stop")
     url = make_url(server.get_uri()).render_as_string(hide_password=False)

@@ -1,4 +1,4 @@
-import { expect, signedIn, say, test } from "./helpers";
+import { API, expect, signedIn, say, test } from "./helpers";
 
 const sse = (events: [string, unknown][]) =>
   events.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join("");
@@ -71,7 +71,7 @@ test.describe("accounts", () => {
 
   test("wrong password, login, logout and a revoked token", async ({ page }) => {
     const account = { email: `e2e-${crypto.randomUUID()}@example.com`, password: crypto.randomUUID() };
-    await page.request.post("http://127.0.0.1:8010/api/auth/signup", {
+    await page.request.post(`${API}/api/auth/signup`, {
       data: { ...account, diet: "veg", city: "Pune" },
     });
     await page.goto("/login?next=//evil.example/steal");
