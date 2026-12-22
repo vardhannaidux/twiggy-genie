@@ -2,7 +2,7 @@ import { Picture } from "@/components/animations/FoodImageSequence";
 import { ParallaxSection } from "@/components/animations/ParallaxSection";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { TextReveal } from "@/components/animations/TextReveal";
-import { foodImages } from "@/lib/food-images";
+import { foodView } from "@/lib/food-images";
 
 // Every filter below is a real argument of the search_restaurants tool.
 const EXAMPLES = [
@@ -22,16 +22,16 @@ const EXAMPLES = [
 
 /** What people say, and the kind of search Genie turns it into. */
 export function AskExamples() {
-  const close = foodImages("hyderabadi-chicken-biryani")?.views.find((view) => view.view === "close");
+  const picture = foodView(["dal-makhani", "top"], ["hyderabadi-chicken-biryani", "close"]);
   return (
     <section
       id="ask"
       className="grid items-center gap-14 px-4 py-24 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20 lg:px-12 lg:py-40"
     >
-      {close && (
+      {picture && (
         <figure>
           <ParallaxSection className="aspect-[4/3] w-full lg:aspect-[4/5]">
-            <Picture view={{ ...close, desktop: close.mobile }} frame={false} className="size-full object-cover" />
+            <Picture view={{ ...picture, desktop: picture.mobile }} frame={false} className="size-full object-cover" />
           </ParallaxSection>
           <figcaption className="mt-3 text-sm text-muted-foreground">Illustration made with AI</figcaption>
         </figure>

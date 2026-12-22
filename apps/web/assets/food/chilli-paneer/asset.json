@@ -1,0 +1,25 @@
+{
+  "dish": "Chilli Paneer",
+  "approved": true,
+  "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+  "views": {
+    "side": {
+      "source": "side.webp",
+      "alt": "Chilli paneer with peppers and onion in a dark clay bowl, with steam rising",
+      "model": "Google Gemini",
+      "tool": "https://gemini.google.com, made by the project owner",
+      "framing": {
+        "note": "Cut from the 2688 x 1512 original. The corner with the visible Gemini mark falls outside this frame.",
+        "left": 0,
+        "top": 50,
+        "width": 2515,
+        "height": 1415
+      },
+      "prompt": "Create a wide 16:9 photorealistic food photo: Indo-Chinese chilli paneer in a dark handmade clay bowl, eye-level front view, bowl centred with empty space around it. Golden paneer cubes in glossy dark red chilli sauce, green and red capsicum, onion, spring onion, light steam. Plain deep charcoal background and tabletop, warm golden light from the left, premium food photography. No text, no logo, no people.",
+      "mobile": {
+        "centre": 0.535,
+        "keepWidth": 0.72
+      }
+    }
+  }
+}

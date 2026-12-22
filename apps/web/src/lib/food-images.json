@@ -1,4 +1,43 @@
 {
+  "chilli-paneer": {
+    "dish": "Chilli Paneer",
+    "approved": true,
+    "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+    "views": [
+      {
+        "view": "side",
+        "alt": "Chilli paneer with peppers and onion in a dark clay bowl, with steam rising",
+        "desktop": "/assets/food/chilli-paneer/side-desktop.avif",
+        "mobile": "/assets/food/chilli-paneer/side-mobile.avif"
+      }
+    ]
+  },
+  "dal-makhani": {
+    "dish": "Dal Makhani",
+    "approved": true,
+    "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+    "views": [
+      {
+        "view": "top",
+        "alt": "Dal makhani with a swirl of cream and butter, from above",
+        "desktop": "/assets/food/dal-makhani/top-desktop.avif",
+        "mobile": "/assets/food/dal-makhani/top-mobile.avif"
+      }
+    ]
+  },
+  "gulab-jamun": {
+    "dish": "Gulab Jamun",
+    "approved": true,
+    "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+    "views": [
+      {
+        "view": "close",
+        "alt": "Close-up of three gulab jamun in saffron syrup, topped with pistachio",
+        "desktop": "/assets/food/gulab-jamun/close-desktop.avif",
+        "mobile": "/assets/food/gulab-jamun/close-mobile.avif"
+      }
+    ]
+  },
   "hyderabadi-chicken-biryani": {
     "dish": "Hyderabadi Chicken Biryani",
     "approved": true,
@@ -28,6 +67,45 @@
         "alt": "Close-up of saffron rice, masala chicken, fried onions and mint",
         "desktop": "/assets/food/hyderabadi-chicken-biryani/close-desktop.avif",
         "mobile": "/assets/food/hyderabadi-chicken-biryani/close-mobile.avif"
+      }
+    ]
+  },
+  "masala-dosa": {
+    "dish": "Masala Dosa",
+    "approved": true,
+    "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+    "views": [
+      {
+        "view": "side",
+        "alt": "A crisp rolled masala dosa with coconut chutney and sambar",
+        "desktop": "/assets/food/masala-dosa/side-desktop.avif",
+        "mobile": "/assets/food/masala-dosa/side-mobile.avif"
+      }
+    ]
+  },
+  "pani-puri": {
+    "dish": "Pani Puri",
+    "approved": true,
+    "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+    "views": [
+      {
+        "view": "side",
+        "alt": "Six pani puri on a dark plate with a clay bowl of green mint water",
+        "desktop": "/assets/food/pani-puri/side-desktop.avif",
+        "mobile": "/assets/food/pani-puri/side-mobile.avif"
+      }
+    ]
+  },
+  "veg-thali": {
+    "dish": "Veg Thali (Coastal)",
+    "approved": true,
+    "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+    "views": [
+      {
+        "view": "top",
+        "alt": "A coastal vegetarian thali from above: rice, dal, curries, curd, chapati and papad on a round plate",
+        "desktop": "/assets/food/veg-thali/top-desktop.avif",
+        "mobile": "/assets/food/veg-thali/top-mobile.avif"
       }
     ]
   }

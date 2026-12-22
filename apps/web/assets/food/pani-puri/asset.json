@@ -1,0 +1,25 @@
+{
+  "dish": "Pani Puri",
+  "approved": true,
+  "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+  "views": {
+    "side": {
+      "source": "side.webp",
+      "alt": "Six pani puri on a dark plate with a clay bowl of green mint water",
+      "model": "Google Gemini",
+      "tool": "https://gemini.google.com, made by the project owner",
+      "framing": {
+        "note": "Cut from the 2688 x 1512 original. The corner with the visible Gemini mark falls outside this frame.",
+        "left": 0,
+        "top": 50,
+        "width": 2515,
+        "height": 1415
+      },
+      "prompt": "Create a wide 16:9 photorealistic food photo: six crisp golden pani puri filled with spiced potato and chickpeas on a dark round plate, with a small clay bowl of green mint water, three-quarter view, full plate visible with empty space around it. Plain deep charcoal background and tabletop, warm golden light from the left, premium food photography. No text, no logo, no people.",
+      "mobile": {
+        "centre": 0.534,
+        "keepWidth": 0.72
+      }
+    }
+  }
+}

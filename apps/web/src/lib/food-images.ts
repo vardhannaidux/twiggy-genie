@@ -11,3 +11,11 @@ export function foodImages(slug: string): FoodSet | null {
   const set = (manifest as Record<string, FoodSet | undefined>)[slug];
   return set && (set.approved || previewing) ? set : null;
 }
+
+/** The first of these pictures that may be shown, given as [dish, view]. */
+export function foodView(...choices: [dish: string, view: string][]): FoodView | undefined {
+  for (const [dish, view] of choices) {
+    const found = foodImages(dish)?.views.find((v) => v.view === view);
+    if (found) return found;
+  }
+}

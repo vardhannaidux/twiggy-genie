@@ -83,7 +83,7 @@ The small dish drawings are silver inlay lines, drawn in code for each kind of d
 
 **The food images are illustrations made with AI. They are not photographs of any restaurant's dish.** The site says so on the pictures, in the footer, in the menu and under the chat.
 
-They show Hyderabadi Chicken Biryani, a real dish in the dataset. They were made on 22 December 2026 with free public tools and no paid credits.
+They show seven real dishes from the dataset. They were made on 22 December 2026 with free tools and no paid credits. The biryani has four views:
 
 | View | Made with | Reference |
 |---|---|---|
@@ -93,13 +93,24 @@ They show Hyderabadi Chicken Biryani, a real dish in the dataset. They were made
 | Close-up | A crop of the front view, no new generation | Front |
 | Bowl | The top view cut out of its background by code | Top |
 
-- **Prompts and settings** are in `assets/food/hyderabadi-chicken-biryani/asset.json`.
+- **Prompts and settings** are in each dish's `asset.json`.
 - **Mobile versions** extend the plain backdrop above and below the bowl, using code rather than AI.
 - **Known gap:** the side view is a low three-quarter angle, not the 45° asked for. The free daily limit ran out before a better one could be made.
-- **Approval:** the owner approved these four on 22 December 2026. New images appear on the site only when `"approved": true` is set in `asset.json`. Until then the hero has no pictures. To preview them locally, set `NEXT_PUBLIC_PREVIEW_UNAPPROVED_IMAGES=1`.
+- **Approval:** the owner approved all the images on 22 December 2026. New images appear on the site only when `"approved": true` is set in `asset.json`. Until then the hero has no pictures. To preview them locally, set `NEXT_PUBLIC_PREVIEW_UNAPPROVED_IMAGES=1`.
 - **Video:** none was made. The hero does not need one.
 
-**A different dish in each hero scene:** `src/components/home/hero.tsx` already names one for each scene: biryani, chilli paneer (`side`), veg thali (`top`) and gulab jamun (`close`). When all four have approved images with those view names, the hero switches to them by itself. Until then it shows the biryani from four angles.
+**A different dish in each place.** The project owner made these six with Google Gemini and approved them on 22 December 2026:
+
+| Dish | View | Shown in |
+|---|---|---|
+| Chilli Paneer | `side` | Hero, scene 2 |
+| Veg Thali (Coastal) | `top` | Hero, scene 3 |
+| Gulab Jamun | `close` | Hero, scene 4 |
+| Dal Makhani | `top` | "Plain words in" section |
+| Masala Dosa | `side` | "One yes, one order" tile |
+| Pani Puri | `side` | Login and sign-up |
+
+Each picture is framed so the corner with Gemini's visible mark is left out. The site still labels every picture as AI-made. The prompt and framing are in each dish's `asset.json`. If a dish has no approved image, its place falls back to the biryani.
 
 To add or replace a dish, edit a folder in `assets/food` and run `npm run images`. It writes AVIF files at 16:9 and 4:5, and the cut-out bowl, to `public/assets/food`.
 

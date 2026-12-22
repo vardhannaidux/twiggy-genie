@@ -6,7 +6,7 @@ import { TextReveal } from "@/components/animations/TextReveal";
 import { DishArt } from "@/components/food/dish-art";
 import { VegMark } from "@/components/food/veg-mark";
 import { API_URL } from "@/lib/api";
-import { foodImages } from "@/lib/food-images";
+import { foodView } from "@/lib/food-images";
 import { cn } from "@/lib/utils";
 
 function Tile({
@@ -42,7 +42,7 @@ const Figure = ({ children }: { children: ReactNode }) => (
 );
 
 export function RulesBento() {
-  const side = foodImages("hyderabadi-chicken-biryani")?.views.find((view) => view.view === "side");
+  const picture = foodView(["masala-dosa", "side"], ["hyderabadi-chicken-biryani", "side"]);
   return (
     <section id="rules" className="bg-card px-4 py-24 sm:px-8 lg:px-12 lg:py-32">
       <TextReveal className="display max-w-4xl text-4xl sm:text-5xl lg:text-6xl">
@@ -53,10 +53,10 @@ export function RulesBento() {
           title="One yes, one order"
           className="min-h-96 lg:col-span-7 lg:row-span-2"
           art={
-            side && (
+            picture && (
               <>
                 <Picture
-                  view={{ ...side, alt: "" }}
+                  view={{ ...picture, alt: "" }}
                   frame={false}
                   className="absolute inset-0 size-full object-cover transition-transform duration-1000 group-hover/tile:scale-105"
                 />

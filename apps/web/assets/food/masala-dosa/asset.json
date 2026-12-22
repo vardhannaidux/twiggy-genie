@@ -1,0 +1,25 @@
+{
+  "dish": "Masala Dosa",
+  "approved": true,
+  "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+  "views": {
+    "side": {
+      "source": "side.webp",
+      "alt": "A crisp rolled masala dosa with coconut chutney and sambar",
+      "model": "Google Gemini",
+      "tool": "https://gemini.google.com, made by the project owner",
+      "framing": {
+        "note": "Cut from the 2688 x 1512 original. The corner with the visible Gemini mark falls outside this frame.",
+        "left": 0,
+        "top": 50,
+        "width": 2515,
+        "height": 1415
+      },
+      "prompt": "Create a wide 16:9 photorealistic food photo: a crisp golden masala dosa, rolled, on a dark round metal plate, with small bowls of coconut chutney and sambar, three-quarter view, full plate visible with empty space around it. Plain deep charcoal background and tabletop, warm golden light from the left, premium food photography. No text, no logo, no people.",
+      "mobile": {
+        "centre": 0.533,
+        "keepWidth": 0.74
+      }
+    }
+  }
+}

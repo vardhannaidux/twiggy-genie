@@ -1,0 +1,25 @@
+{
+  "dish": "Veg Thali (Coastal)",
+  "approved": true,
+  "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+  "views": {
+    "top": {
+      "source": "top.webp",
+      "alt": "A coastal vegetarian thali from above: rice, dal, curries, curd, chapati and papad on a round plate",
+      "model": "Google Gemini",
+      "tool": "https://gemini.google.com, made by the project owner",
+      "framing": {
+        "note": "Cut from the 2688 x 1512 original. The corner with the visible Gemini mark falls outside this frame.",
+        "left": 0,
+        "top": 50,
+        "width": 2515,
+        "height": 1415
+      },
+      "prompt": "Create a wide 16:9 photorealistic food photo: a coastal Indian vegetarian thali on one large round dark metal plate, seen from directly above, full plate visible and centred. Small steel bowls of yellow dal, red vegetable curry, coconut stew, green beans and curd around white rice, with chapati, papad and a lemon wedge. Plain deep charcoal tabletop, warm golden light from the left, premium food photography. No text, no logo, no people.",
+      "mobile": {
+        "centre": 0.532,
+        "keepWidth": 0.62
+      }
+    }
+  }
+}
