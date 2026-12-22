@@ -10,3 +10,5 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false # typed into Render's dashboard, never stored here
+      - key: GEMINI_API_KEY
+        sync: false # without it everything works except chat

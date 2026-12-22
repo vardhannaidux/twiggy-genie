@@ -3,7 +3,7 @@ name = "twiggy-genie"
 version = "0.1.0"
 description = "Order food from any AI assistant over MCP"
 requires-python = ">=3.12,<3.13"
-dependencies = ["twiggy-shared", "commerce-api", "twiggy-mcp"]
+dependencies = ["twiggy-shared", "commerce-api", "twiggy-mcp", "genie-agent"]
 
 [dependency-groups]
 dev = ["pytest>=8", "httpx2>=2.10", "ruff>=0.8", "mypy>=1.13", "pixeltable-pgserver"]
@@ -15,6 +15,7 @@ members = ["packages/*", "services/*"]
 twiggy-shared = { workspace = true }
 commerce-api = { workspace = true }
 twiggy-mcp = { workspace = true }
+genie-agent = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -29,10 +30,12 @@ extend-exclude = ["dataset"]
 select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
+"services/genie-agent/src/genie_agent/prompts.py" = ["E501"]  # prose
+"services/genie-agent/src/genie_agent/views.py" = ["RUF001"]  # a real multiplication sign
 "tests/**" = ["S101"]
 "scripts/**" = ["E731", "E741"]
 
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["packages/shared/src", "services/commerce-api/src", "services/mcp-server/src", "deploy"]
+files = ["packages/shared/src", "services/commerce-api/src", "services/mcp-server/src", "services/genie-agent/src", "deploy"]

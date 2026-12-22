@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from commerce_api.domain.normalise import (
+from twiggy_shared.normalise import (
     UnknownDietError,
     normalise_allergens,
     normalise_city,

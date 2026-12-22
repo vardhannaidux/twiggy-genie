@@ -1,6 +1,6 @@
 # API and MCP reference
 
-Status: the Commerce API and MCP server are built. The agent service (section 3) is the **proposed contract**. Live schemas: `/docs` on a running server. Field names follow the dataset README. Compare them with the official brief before building (ROADMAP, "What I need from you").
+Status: all three services are built. Live schemas: `/docs` on a running server. Field names follow the dataset README. Compare them with the official brief before building (ROADMAP, "What I need from you").
 
 ## 1. Commerce API
 
@@ -109,11 +109,28 @@ Carts, menus and previews carry `notices`: `OVER_BUDGET`, `HIGH_VALUE`, `OUTSIDE
 
 ## 3. Agent service
 
+All need the same bearer token as the Commerce API.
+
 | Method and path | Purpose |
 |---|---|
-| `POST /agent/chat` | `{conversation_id?, message}` returns an SSE stream: `token`, `tool_start`, `tool_end`, `cart`, `preview`, `order`, `error`, `done` |
-| `POST /agent/confirm` | `{conversation_id}`; the button. Uses the stored preview |
-| `GET /agent/conversations/{id}` | Restore after a refresh |
+| `POST /agent/chat` | `{conversation_id?, message}`. Leave out the id to start a conversation. Returns an event stream |
+| `POST /agent/confirm` | `{conversation_id}`. The Confirm button: places the stored preview. Returns an event stream |
+| `GET /agent/conversations/{id}` | Messages and any waiting preview, to restore the page after a refresh |
+
+Events, in the server-sent events format:
+
+| Event | Data |
+|---|---|
+| `conversation` | `{id}`, always first |
+| `text` | `{text}`, a piece of the reply to append |
+| `text_reset` | Discard the reply text so far. Another AI model is starting again |
+| `tool_start` | `{id, name, arguments}`, as really sent |
+| `tool_end` | `{id, name, ok, blocked_by_genie, duration_ms, result}` |
+| `cart`, `preview`, `order` | The new cart, preview (without its confirmation id) or order |
+| `error` | `{code, message}`: `MODEL_BUSY`, `NOTHING_TO_CONFIRM` or `INTERNAL_ERROR` |
+| `done` | `{tool_calls, usage: [{model, input_tokens, output_tokens}]}` |
+
+Before the stream starts, errors use the same body as the Commerce API: 401, 404, 409 (`BUSY`: still answering), 422, 429 (daily chat limit), 503 (`CHAT_OFF`: no AI key).
 
 ## 4. Connecting a client
 

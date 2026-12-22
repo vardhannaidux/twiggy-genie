@@ -1,6 +1,6 @@
 # Security and guardrails
 
-Status: Commerce API, MCP and login rate-limit controls are built and tested. Agent controls and the chat spending cap are still **proposed**.
+Status: all controls listed here are built and tested, except the provider spend limit, which the owner sets in the AI provider's console.
 
 ## 1. Trust boundaries
 

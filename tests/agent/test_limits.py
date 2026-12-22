@@ -1,0 +1,98 @@
+import pytest
+from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes
+from genie_agent.limits import Limits
+from twiggy_shared.vocabulary import Diet
+
+
+def test_first_official_intent() -> None:
+    text = "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian"
+    limits = Limits().updated_from(text)
+    assert limits == Limits(
+        max_total=300, max_eta_minutes=30, diet=Diet.VEG, diet_is_personal=True, avoid=["peanut"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "total", "minutes"),
+    [
+        ("a dessert under 150", 150, None),
+        ("budget is ₹1,200 for all", 1200, None),
+        ("within Rs. 500", 500, None),
+        ("under 30 minutes", None, 30),
+        ("within 45 min and max 400", 400, 45),
+        ("rating below 4 is bad", None, None),
+        ("under 200 each", None, None),
+        ("order 10 paneer biryanis", None, None),
+    ],
+)
+def test_numbers(text: str, total: int | None, minutes: int | None) -> None:
+    limits = Limits().updated_from(text)
+    assert (limits.max_total, limits.max_eta_minutes) == (total, minutes)
+
+
+@pytest.mark.parametrize(
+    ("text", "avoid"),
+    [
+        ("a vegetarian dinner without dairy under 350", ["dairy"]),
+        ("chinese food, I am allergic to soy", ["soy"]),
+        ("jain food, gluten free", ["gluten"]),
+        ("no milk, eggs or cashews please", ["dairy", "egg", "tree_nut"]),
+        ("no nuts", ["peanut", "tree_nut"]),
+        ("I have a peanut allergy", ["peanut"]),
+        ("please don't add cheese", ["dairy"]),
+        ("no onions", []),
+        ("egg fried rice please", []),
+    ],
+)
+def test_things_to_avoid(text: str, avoid: list[str]) -> None:
+    assert Limits().updated_from(text).avoid == avoid
+
+
+def test_personal_diet_stays_but_a_passing_mention_does_not() -> None:
+    passing = Limits().updated_from("a veg thali")
+    assert passing.diet == Diet.VEG
+    assert passing.updated_from("actually chicken biryani").diet is None
+    personal = Limits().updated_from("I'm a strict vegetarian")
+    assert personal.updated_from("actually chicken biryani").diet == Diet.VEG
+    assert Limits().updated_from("non-veg please").diet is None
+    assert Limits().updated_from("veg for me and chicken for my friend").diet is None
+
+
+def test_later_messages_replace_numbers_and_add_things_to_avoid() -> None:
+    limits = Limits().updated_from("under 300, no peanuts").updated_from("up to 500, no soy")
+    assert (limits.max_total, limits.avoid) == (500, ["peanut", "soy"])
+    assert limits.updated_from("forget the budget").max_total is None
+
+
+@pytest.mark.parametrize(
+    "text", ["yes", "Yes!", "ok, confirm", "Go ahead.", "place the order", "ok that's fine, order it"]
+)
+def test_clear_yes(text: str) -> None:
+    assert is_clear_yes(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "yes but make it two",
+        "no",
+        "yes?? is it spicy",
+        "maybe",
+        "",
+        "yesterday",
+        "ok what else",
+        "ok?",
+        "fine",
+        "order it without cheese",
+        "don't order it",
+        "👍",
+    ],
+)
+def test_not_a_clear_yes(text: str) -> None:
+    assert not is_clear_yes(text)
+
+
+def test_looser_yes_and_cancelling() -> None:
+    assert agrees("ok 340 is fine") and agrees("yes")
+    assert not agrees("ok but cheaper") and not agrees("no") and not agrees("find another")
+    assert asks_to_cancel("please cancel my order") and not asks_to_cancel("where is my order")

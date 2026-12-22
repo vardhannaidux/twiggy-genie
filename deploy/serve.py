@@ -7,7 +7,8 @@ from alembic import command
 from alembic.config import Config
 
 if __name__ == "__main__":
-    command.upgrade(Config("services/commerce-api/alembic.ini"), "head")
+    for service in ("commerce-api", "genie-agent"):
+        command.upgrade(Config(f"services/{service}/alembic.ini"), "head")
     port = os.environ.get("PORT", "8000")
     # The MCP server calls the Commerce API over HTTP, inside this same container.
     os.environ.setdefault("COMMERCE_API_URL", f"http://127.0.0.1:{port}")

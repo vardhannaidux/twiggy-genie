@@ -24,6 +24,12 @@ def unauthenticated() -> ApiError:
     return ApiError(401, "UNAUTHENTICATED", "A valid bearer token is required.")
 
 
+def rate_limited(wait: int) -> ApiError:
+    return ApiError(
+        429, "RATE_LIMITED", f"Too many requests. Try again in {wait} seconds.", {"retry_after": wait}
+    )
+
+
 def _respond(status: int, code: str, message: str, details: dict[str, Any]) -> JSONResponse:
     body = {"error": {"code": code, "message": message, "details": details}}
     headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None

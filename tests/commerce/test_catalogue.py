@@ -56,6 +56,14 @@ def test_missing_restaurant_suggests_similar_names(make_user: MakeUser) -> None:
     assert result["similar_restaurants"][0]["id"] == "R007"
 
 
+def test_empty_search_says_what_the_city_has(make_user: MakeUser) -> None:
+    result = make_user(city="Delhi").ok("GET", "/api/restaurants?cuisine=South Indian")
+    assert result["restaurants"] == []
+    assert result["notices"][0]["message"].endswith(
+        "Chinese, Desserts, Healthy, North Indian, Seafood, Street Food."
+    )
+
+
 def test_dish_words_beat_misleading_restaurant_names(make_user: MakeUser) -> None:
     result = make_user(city="Chennai").ok("GET", "/api/restaurants?query=biryanis&limit=25")
     assert {r["cuisine"] for r in result["restaurants"]} == {"Biryani"}

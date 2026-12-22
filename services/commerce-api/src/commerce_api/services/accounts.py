@@ -5,9 +5,9 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
+from twiggy_shared.normalise import normalise_allergens
 
 from commerce_api.db.models import AuthToken, Profile, User
-from commerce_api.domain.normalise import normalise_allergens
 from commerce_api.errors import ApiError
 from commerce_api.schemas import LoginRequest, ProfileInput, ProfileUpdate, SignupRequest
 from commerce_api.security import hash_password, hash_token, new_token, password_matches

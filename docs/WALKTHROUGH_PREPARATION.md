@@ -125,3 +125,36 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 - **Why does the server keep no session?** All state is in the database, so a restart does not disconnect anyone.
 - **What does the AI see when an order is refused?** An error with a code and a reason, such as `ALLERGEN_CONFLICT ... contains peanut`, so it can suggest something else.
 - **Could a malicious AI app ignore the preview step?** It could call preview and then place by itself. The server cannot prove a person agreed. It still cannot break diet, allergy or ownership rules.
+
+## Milestone 5: Genie agent
+
+**Problem.** Turn a sentence like "something spicy under 300" into a safe order, over several messages.
+
+**How it works.** The AI gets the conversation, the cart and seven tools. It picks a tool, our code runs it through the MCP server, and the result goes back to the AI, until it answers or a preview is ready. When the user says yes, our code places the order. The AI is not involved in that step.
+
+**Alternatives considered.** LangGraph: a framework to explain for what is one loop. Letting the AI place orders with a strict prompt: prompts can be talked around. Asking the AI to remember the budget: it can forget, so plain code reads and saves it.
+
+**Security.** The AI never has the order tool or the confirmation id. A gate checks every call it makes against limits stated in chat. It cannot use a dish id that no tool has shown, or cancel without being asked.
+
+**Testing.** A scripted stand-in for the AI misbehaves on purpose: it ignores the budget, picks a ruled-out dish, tries to place an order and loops forever. Real conversations were then held with Gemini.
+
+**What failed and the fix**, all found by talking to the real model
+
+| Failure | Fix |
+|---|---|
+| "ok that's fine, order it" was not taken as a yes | Accept messages made only of agreement words. Any other word means no |
+| "Make it two" went over the limit, and the AI quietly went back to one | The refusal now tells it to keep the cart and ask |
+| The same empty search was repeated four times | Empty searches now list the cuisines the city has |
+| The AI service failed after writing one word | Withdraw the partial answer and try another model |
+
+**Known limits.** The limit reader understands English only. The free Gemini tier allows few requests a minute, so several people chatting at once can see "The AI is busy".
+
+**Where AI assisted.** Claude Code wrote the code and tests.
+
+**What I verified.** _To fill in. Suggestion: try to trick Genie into ordering without a yes._
+
+### Likely questions
+
+- **How do you know the AI cannot order by itself?** It is not given the tool. If it invents the call anyway, the gate refuses it. A test does exactly that.
+- **What if I say "yes, but make it two"?** That is not a clear yes. The cart changes, the old preview is cancelled, and you see a new one.
+- **Why does the Confirm button work when a typed yes does not?** After another question, "yes" may answer that question. The button can only mean one thing.

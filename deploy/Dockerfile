@@ -10,6 +10,7 @@ COPY pyproject.toml uv.lock .python-version ./
 COPY packages/shared/pyproject.toml packages/shared/
 COPY services/commerce-api/pyproject.toml services/commerce-api/
 COPY services/mcp-server/pyproject.toml services/mcp-server/
+COPY services/genie-agent/pyproject.toml services/genie-agent/
 RUN uv sync --frozen --no-dev --no-install-workspace
 
 COPY packages packages

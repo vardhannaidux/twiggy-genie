@@ -11,8 +11,8 @@ from mcp import Client
 from twiggy_mcp.config import McpSettings
 from twiggy_mcp.server import build_mcp_app
 
-from tests.conftest import DATASET
-from tests.mcp.conftest import PUBLIC_HOST, connect
+from tests.conftest import DATASET, PUBLIC_HOST
+from tests.mcp.conftest import connect
 
 NewToken = Callable[..., str]
 READ_ONLY = {"search_restaurants", "get_menu", "view_cart", "track_order"}

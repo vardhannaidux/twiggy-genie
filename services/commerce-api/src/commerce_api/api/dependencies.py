@@ -9,7 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from commerce_api.db.models import User
-from commerce_api.errors import unauthenticated
+from commerce_api.errors import rate_limited, unauthenticated
 from commerce_api.services import accounts
 from commerce_api.services.context import Context
 
@@ -36,10 +36,12 @@ def limit_calls(request: Request, action: str, limit: int, email: str | None = N
 
     A caller can fake its address behind a proxy but not the account it attacks.
     """
-    limiter = request.app.state.rate_limiter
-    limiter.check(f"{action}:ip:{request.client.host if request.client else 'unknown'}", limit)
+    keys = [f"{action}:ip:{request.client.host if request.client else 'unknown'}"]
     if email:
-        limiter.check(f"{action}:email:{email}", limit)
+        keys.append(f"{action}:email:{email}")
+    for key in keys:
+        if wait := request.app.state.rate_limiter.retry_after(key, limit):
+            raise rate_limited(wait)
 
 
 def _bearer_token(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> str:

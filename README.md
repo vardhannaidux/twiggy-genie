@@ -2,7 +2,7 @@
 
 Order food from any AI assistant over MCP. Built for India AI Open, Round 2 (AI Engineer, Build).
 
-**Status:** in progress. the Commerce API and the MCP server with its eight tools work and are tested. The agent, evaluation suite and website come next. Not deployed yet. See the [roadmap](docs/ROADMAP.md).
+**Status:** in progress. the Commerce API, the MCP server with its eight tools and the Genie chat agent work and are tested. The evaluation suite and website come next. Not deployed yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Set up
 

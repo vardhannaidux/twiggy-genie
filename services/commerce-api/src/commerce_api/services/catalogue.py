@@ -16,9 +16,9 @@ from twiggy_shared.contracts import (
     SearchResult,
     SimilarRestaurant,
 )
+from twiggy_shared.normalise import normalise_allergens
 
 from commerce_api.db.models import Dish, Restaurant
-from commerce_api.domain.normalise import normalise_allergens
 from commerce_api.domain.safety import FoodRules, find_conflicts
 from commerce_api.domain.search import matches, most_similar
 from commerce_api.errors import ApiError
@@ -123,6 +123,7 @@ def search_restaurants(session: Session, filters: SearchFilters, context: Contex
     if filters.open_only:
         statement = statement.where(Restaurant.is_open)
     in_city = list(session.scalars(statement))
+    cuisines = sorted({d.restaurant.cuisine for d in in_city})
     if filters.cuisine:
         in_city = [d for d in in_city if matches(filters.cuisine, d.restaurant.cuisine)]
 
@@ -156,7 +157,11 @@ def search_restaurants(session: Session, filters: SearchFilters, context: Contex
         hidden_unsafe_dishes=result.hidden,
         hidden_reasons=result.reasons,
         similar_restaurants=_similar(in_city, filters.query) if filters.query and not named else [],
-        notices=[],
+        notices=[]
+        if found
+        else [
+            Notice(code="NO_MATCH", message=f"Nothing matched. Cuisines in {city}: {', '.join(cuisines)}.")
+        ],
     )
 
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the Commerce API and MCP server are built (milestones 1 to 4). The rest is the agreed design. See ROADMAP.md.
+Status: the Commerce API, MCP server and agent are built (milestones 1 to 5). The rest is the agreed design. See ROADMAP.md.
 
 ## 1. System
 
@@ -44,7 +44,7 @@ flowchart LR
 | Official `mcp` SDK 2.x (`MCPServer`) | Current stable line. Serves both 2026-07-28 and older handshake clients on one endpoint | v1 `FastMCP` tutorials: that import no longer exists in 2.x |
 | PostgreSQL on Neon | Row locks and constraints are needed for safe ordering. Free plan does not expire | SQLite: weak concurrency. Render free Postgres: deleted after 30 days, before 31 Jan |
 | Hand-written agent loop with explicit states | Small, testable, explainable line by line. The confirmation gate is plain code | LangGraph: adds a framework to explain for a single loop |
-| LLM behind a small adapter | Switch provider by environment variable; compare models on the eval suite | Hard-coding one vendor |
+| LLM behind a small adapter | Gemini today, chosen by the owner for its free tier. `LLM_MODELS` lists models to try in order. Another provider needs one new class | Hard-coding one vendor |
 | Next.js, TypeScript, Tailwind, shadcn/ui on Vercel | Fast to build, streaming support | Framer Motion/GSAP: skip unless time remains |
 
 **Why one container?** The three services are separate packages that only talk over HTTP. Running them in one container gives graders a single base URL and costs one instance instead of three. They can be split by changing `COMMERCE_API_URL` and `MCP_URL`. The trade-off is that they scale and fail together. Run one worker, because rate limits are counted in process memory. `deploy/app.py` joins the services; the MCP server still reaches the Commerce API over HTTP, inside the container.
@@ -155,9 +155,11 @@ stateDiagram-v2
 ```
 
 - **The LLM is never given `place_order`.** After the user presses Confirm, or types a clear yes while a preview is pending, ordinary code calls the MCP tool. The confirmation id is removed from what the LLM sees. Injected text cannot place an order, because the model has no way to do it.
-- **Constraints are stored, not remembered.** Budget, time limit, spice and extra restrictions are saved per conversation. Chat can tighten the profile, never loosen it. "I'm fine with peanuts today" gets directed to profile settings.
+- **Constraints are stored, not remembered.** Budget, time limit, diet and things to avoid are read from messages by plain code (`limits.py`) and saved per conversation. Every search, cart change and preview is checked against them. Softer wishes such as spice level are left to the AI. Chat can tighten the profile, never loosen it. "I'm fine with peanuts today" gets directed to profile settings.
 - **References** such as "make it two" resolve against the live cart. If the cart is empty, the agent asks.
 - **Limits:** at most 10 tool calls and a timeout per turn. Tool errors go back to the model as structured codes so it can recover.
+- **AI outages:** if a model fails or is slow, the next one takes over, and each gets a second chance. A half-written answer is withdrawn.
+- **Closing the page** does not stop a turn. It finishes in the background and is saved.
 - **Trace:** each tool call streams to the UI as an event with name, arguments, duration and result summary.
 
 ## 8. ETA and order lifecycle

@@ -13,9 +13,8 @@ from pydantic import (
     StringConstraints,
     model_validator,
 )
+from twiggy_shared.normalise import normalise_city, normalise_diet
 from twiggy_shared.vocabulary import SPICE_MAX, SPICE_MIN, Allergen, Diet
-
-from commerce_api.domain.normalise import normalise_city, normalise_diet
 
 DietInput = Annotated[
     str, AfterValidator(normalise_diet), Field(description="veg, eggetarian, jain or nonveg")

@@ -2,27 +2,23 @@ from collections.abc import Iterator
 
 import pytest
 from commerce_api.config import Settings
-from commerce_api.errors import ApiError
 from commerce_api.main import create_app
-from commerce_api.rate_limit import RateLimiter
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
+from twiggy_shared.rate_limit import RateLimiter
 
 
 def test_window_slides_and_keys_are_separate() -> None:
     now = 0.0
-    limiter = RateLimiter(clock=lambda: now)
-    limiter.check("a", 2)
+    limiter = RateLimiter(60, clock=lambda: now)
+    assert limiter.retry_after("a", 2) is None
     now = 30
-    limiter.check("a", 2)
-    limiter.check("b", 2)
-    with pytest.raises(ApiError) as refused:
-        limiter.check("a", 2)
-    assert (refused.value.status, refused.value.details) == (429, {"retry_after": 31})
+    assert limiter.retry_after("a", 2) is None
+    assert limiter.retry_after("b", 2) is None
+    assert limiter.retry_after("a", 2) == 31
     now = 60  # the first call has aged out, the second has not
-    limiter.check("a", 2)
-    with pytest.raises(ApiError):
-        limiter.check("a", 2)
+    assert limiter.retry_after("a", 2) is None
+    assert limiter.retry_after("a", 2) == 31
 
 
 @pytest.fixture
