@@ -76,7 +76,7 @@ Never paste keys or passwords into chat. Put them in `.env`, which Git ignores.
 
 ## 5. Git
 
-You make every commit and push. The assistant runs neither. Rules that matter:
+Commits are made under the owner's name, one per tested milestone. From milestone 3, the AI assistant runs the Git commands on request. Rules that matter:
 
 - Graders read the history, so commit after each milestone, with real timestamps. Do not backdate or squash.
 - Before committing, read the diff and be able to explain it.
