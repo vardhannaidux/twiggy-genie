@@ -13,6 +13,7 @@ import { DIETS, rupees } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+import { MealPicks } from "./meal-picks";
 import { OrderCard } from "./order-card";
 import { RichText } from "./rich-text";
 import { ToolCall } from "./tool-call";
@@ -21,7 +22,7 @@ import { useListening, useSpeaking, type VoiceLanguage } from "./use-voice";
 
 const IDEAS = [
   "Spicy biryani under ₹400",
-  "A light dinner in 40 minutes",
+  "Something light in 40 minutes",
   "Kuch teekha, ₹300 ke andar, mungfali nahi",
   "Something sweet",
 ];
@@ -103,7 +104,7 @@ function Welcome({ profile, onPick }: { profile?: Profile; onPick: (text: string
   });
   return (
     <div className="pt-[3dvh] pb-8">
-      <Bowl eager sizes="(min-width: 40rem) 13rem, 9rem" className="settle-in -ml-2 mb-6 size-36 sm:size-52" />
+      <Bowl eager sizes="(min-width: 40rem) 13rem, 9rem" className="settle-in -ml-2 mb-4 size-28 sm:mb-6 sm:size-44" />
       <h1 className="display text-4xl sm:text-5xl">What are you hungry for?</h1>
       {profile && (
         <p className="mt-4 max-w-md text-muted-foreground">
@@ -113,7 +114,8 @@ function Welcome({ profile, onPick }: { profile?: Profile; onPick: (text: string
           {profile.budget ? `, and like to stay under ${rupees(profile.budget)}` : ""}.
         </p>
       )}
-      <ul className="mt-7 flex flex-wrap gap-2">
+      {profile && <MealPicks profile={profile} onPick={onPick} />}
+      <ul className="mt-6 flex flex-wrap gap-2">
         {usual?.[0] && (
           <li>
             <Button className="max-w-full" onClick={() => onPick("My usual")}>

@@ -23,7 +23,7 @@ Live at https://twiggy-genie-blond.vercel.app. Vercel deploys it from `main`, wi
 |---|---|
 | `/` | Scroll-driven hero, how it works, a live taste demo, example requests, the safety rules, MCP address |
 | `/signup`, `/login` | Accounts, with diet, allergies, address, city and budget |
-| `/genie` | Chat with streamed answers, visible MCP tool calls, restaurant and dish cards, a live order card, voice, and a "My usual" shortcut |
+| `/genie` | Chat with streamed answers, visible MCP tool calls, restaurant and dish cards, a live order card, voice, "My usual", and dishes that suit the time of day |
 | `/menu` | Search, filter and order without the AI, for when it is busy |
 | `/orders`, `/profile` | Tracking, cancelling, and changing diet, address or budget |
 
@@ -46,6 +46,14 @@ The login token is kept in `localStorage`, because the API uses bearer tokens an
 ## Live tracking
 
 After an order, the server sends each status change to the page through one stream (`/api/orders/{id}/events`). The chat card and the tracker share it. If the stream cannot open, the page asks every five seconds instead.
+
+## Time of day
+
+A new chat offers two dishes for the current meal in India, such as idli at breakfast. They come from the server's search, so they are in your city, open, within budget and safe for your diet and allergies.
+
+## A sleeping server
+
+The free server sleeps when idle. The site wakes it as soon as anyone opens a page, and says so if it takes more than three seconds.
 
 ## Voice
 
@@ -127,7 +135,7 @@ They use your installed Chrome against the real API, MCP server and a private Po
 
 To run beside another copy, set `PORT` and `E2E_DATABASE` (such as `.cache/web-postgres-2`) for the backend, and `API_URL` and `WEB_URL` for the build and tests.
 
-Results on 22 December 2026: all 49 tests passed on desktop, tablet (820 px) and mobile (Pixel 7), run in groups. Tests ran in Chrome only, not Safari or Firefox. The voice tests use a stand-in for the speech engine, so a real microphone has not been tested. The tests include automatic accessibility checks (axe, WCAG 2.2 AA) on every page, with motion reduced.
+Results on 22 December 2026: all 54 tests passed on desktop, tablet (820 px) and mobile (Pixel 7). GitHub runs them again on every push. Tests ran in Chrome only, not Safari or Firefox. The voice tests use a stand-in for the speech engine, so a real microphone has not been tested. The tests include automatic accessibility checks (axe, WCAG 2.2 AA) on every page, with motion reduced.
 
 The real AI conversation passed earlier that day, before the latest interface changes, and has not been repeated since.
 

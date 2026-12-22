@@ -77,6 +77,43 @@ test("the address can be changed and removed in the profile", async ({ page }) =
   }
 });
 
+for (const [time, heading, dish] of [
+  ["2026-12-23T03:00:00Z", "Good for breakfast in Hyderabad", /^Idli Sambar/],
+  ["2026-12-23T15:00:00Z", "Good for dinner in Hyderabad", /^Hyderabadi Chicken Biryani/],
+  ["2026-12-23T20:00:00Z", "Good for a late bite in Hyderabad", /^Veg Dum Biryani|^Millet Khichdi/],
+] as const) {
+  test(`suggestions fit the time of day: ${heading}`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(time));
+    await signedIn(page);
+    await page.goto("/genie");
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.getByTestId("meal-pick").first()).toHaveText(dish);
+    await page.getByTestId("meal-pick").first().click();
+    await expect(page.getByTestId("user-message")).toHaveText(/ from /);
+  });
+}
+
+test("time of day suggestions respect allergies and diet", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-23T15:00:00Z"));
+  await signedIn(page, { diet: "veg", allergens: ["dairy"] });
+  await page.goto("/genie");
+  // Dal, thali and paneer contain dairy, and the biryani has chicken.
+  await expect(page.getByTestId("meal-pick")).toHaveText([/^Millet Khichdi/]);
+});
+
+test("a sleeping server is explained until it wakes", async ({ page }) => {
+  let wake = () => {};
+  const asleep = new Promise<void>((resolve) => (wake = resolve));
+  await page.route("**/healthz", async (route) => {
+    await asleep;
+    await route.continue();
+  });
+  await page.goto("/login");
+  await expect(page.getByText(/Waking up the kitchen/)).toBeVisible();
+  wake();
+  await expect(page.getByText(/Waking up the kitchen/)).toHaveCount(0);
+});
+
 test.describe("voice", () => {
   /** A stand-in for the browser's speech engine. A real one needs a microphone and a person. */
   const fakeSpeech = (page: Page, outcome: { hears?: string; fails?: string }) =>

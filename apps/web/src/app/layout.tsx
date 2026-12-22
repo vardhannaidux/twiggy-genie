@@ -3,6 +3,7 @@ import { Anek_Latin } from "next/font/google";
 import localFont from "next/font/local";
 
 import { SessionProvider } from "@/components/account/session";
+import { WakeNotice } from "@/components/wake-notice";
 
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`dark ${anek.variable} ${anekTelugu.variable} antialiased`}>
       <body>
         <SessionProvider>{children}</SessionProvider>
+        <WakeNotice />
       </body>
     </html>
   );

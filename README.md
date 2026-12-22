@@ -44,7 +44,7 @@ These accounts are public and shared, so other visitors may see or change their 
 | G3 | Order updates pushed into the chat | ✅ | Browser tests |
 | Bonus | Hinglish | ✅ | Tests and one extra evaluation request |
 | Bonus | Voice input | ✅ in browsers that support it | Browser tests with a stand-in microphone |
-| Bonus | Suggestions by time of day | Partly: Genie is told the time and may use it | Not measured |
+| Bonus | Suggestions by time of day, from dishes that are safe for the user | ✅ | Browser tests |
 | Bonus | Group orders, weather suggestions | Not built | |
 
 ## Set up

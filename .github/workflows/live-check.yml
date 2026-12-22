@@ -1,0 +1,20 @@
+# Checks that the live site and backend answer. The visits also stop the free backend from
+# falling asleep during the day. Nights are left out: Render's free hours are limited and shared.
+name: Live check
+
+on:
+  schedule:
+    - cron: "*/10 3-18 * * *" # 8:30 am to 12:20 am in India
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Backend
+        run: curl --fail --silent --show-error --max-time 100 --retry 2 https://twiggy-genie-w3s3.onrender.com/healthz
+      - name: Website
+        run: curl --fail --silent --show-error --max-time 30 --retry 2 --output /dev/null https://twiggy-genie-blond.vercel.app/

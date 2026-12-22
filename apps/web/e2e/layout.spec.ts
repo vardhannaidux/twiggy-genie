@@ -110,6 +110,7 @@ test("chat, review and tracking fit @layout", async ({ page }, info) => {
   await page.goto("/genie");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await fits(page);
+  await expect(page.getByTestId("meal-pick").first()).toBeVisible();
   await shot(page, info, "genie-1-welcome");
   await say(page, "Show me some biryani");
   await shot(page, info, "genie-2-results");
