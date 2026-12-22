@@ -16,6 +16,10 @@ def matches(query: str, *texts: str) -> bool:
     return _words(query) <= _words(" ".join(texts))
 
 
+def shared_words(query: str, text: str) -> int:
+    return len(_words(query) & _words(text))
+
+
 def similarity(query: str, name: str) -> float:
     """Restaurant names end in a unique number, so a shared number is strong evidence."""
     score = SequenceMatcher(None, query.lower(), name.lower()).ratio()

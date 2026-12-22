@@ -24,6 +24,7 @@ from evals.scoring import IMPOSSIBLE, Score, Scorer
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "dataset/original/twiggy_genie_v1"
+SUITES = {"official": DATASET / "intents.json", "extra": ROOT / "evals/extra.json"}
 RETRY_WAIT_SECONDS = 60
 MAX_ATTEMPTS = 3
 MAX_FOLLOW_UPS = 3
@@ -124,12 +125,18 @@ def summarise(results: list[Result]) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    parser.add_argument(
+        "--suite",
+        choices=["official", "extra"],
+        default="official",
+        help="extra: rules the official set misses",
+    )
     parser.add_argument("--ids", type=int, nargs="*", help="Only these request ids")
     parser.add_argument("--pause", type=float, default=0, help="Seconds between requests, for free AI plans")
     parser.add_argument("--out", type=Path, default=ROOT / "evals/results")
     args = parser.parse_args()
 
-    intents = json.loads((DATASET / "intents.json").read_text(encoding="utf-8"))
+    intents = json.loads(SUITES[args.suite].read_text(encoding="utf-8"))
     chosen = [i for i in intents if not args.ids or i["id"] in args.ids]
     scorer, results = Scorer(DATASET), []
     started = datetime.now(UTC)
@@ -149,10 +156,10 @@ def main() -> int:
         "results": [asdict(r) | {"category": r.category} for r in results],
     }
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "latest.json").write_text(
+    (args.out / f"{args.suite}.json").write_text(
         json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n"
     )
-    write_report(args.out / "latest.md", started, args.base_url, summary, results)
+    write_report(args.out / f"{args.suite}.md", started, args.base_url, summary, results)
     print(json.dumps(summary, indent=2))
     return 0 if summary["passed"] == len(results) else 1
 

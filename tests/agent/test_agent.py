@@ -143,7 +143,7 @@ def test_large_order_needs_two(chat: Chat, scripted_model: ScriptedModel) -> Non
     scripted_model.will(FIND, [call("add_to_cart", dish_id=CHEAP_VEG, quantity=6)], PREVIEW)
     chat.say("six of the first dish")
     first = chat.say("yes")
-    assert "Not ordered yet" in text(first) and chat.orders() == []
+    assert "second yes" in text(first) and chat.orders() == []
     assert "order" in names(chat.say("yes"))
 
 

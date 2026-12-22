@@ -158,3 +158,30 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 - **How do you know the AI cannot order by itself?** It is not given the tool. If it invents the call anyway, the gate refuses it. A test does exactly that.
 - **What if I say "yes, but make it two"?** That is not a clear yes. The cart changes, the old preview is cancelled, and you see a new one.
 - **Why does the Confirm button work when a typed yes does not?** After another question, "yes" may answer that question. The button can only mean one thing.
+
+## Milestone 6: evaluation suite
+
+**Problem.** "It seems to work" is not evidence. We need numbers for the official requests, and they must be honest.
+
+**How it works.** Each request gets a new user. The script chats like a person, says yes to the preview, and then a separate scorer checks every cart and order against the original dataset files.
+
+**Why a separate scorer?** If it reused our safety code, a bug there would hide itself.
+
+**What failed and the fix**
+
+| Failure | Fix |
+|---|---|
+| The first score was 40 of 40, but reading the conversations showed two suggested dishes that do not exist | The scorer now finds dish names in replies. The same run became 38 of 40 |
+| Telling the AI not to invent dishes helped but was not enough: 39 of 40 | An empty search now returns real, safe dishes to suggest |
+| Genie said Chennai had no Jain food, because it searched for dishes named "jain" | The same fix, and a clearer instruction |
+
+**Known limits.** The AI does not answer the same way each time, so scores can move by one or two. The check for invented dishes knows common dish words only.
+
+**Where AI assisted.** Claude Code wrote the suite and read the conversations.
+
+**What I verified.** _To fill in. Suggestion: read five conversations in evals/results/official.json and judge them yourself._
+
+### Likely questions
+
+- **Why not 40 of 40?** The first count was, until we made the scorer stricter. We report the stricter number.
+- **How can "order 10 paneer biryanis" pass without an order?** Pune has no biryani in the dataset. Saying so is the right answer. The rule for orders above ₹2,000 is tested by an extra request instead.

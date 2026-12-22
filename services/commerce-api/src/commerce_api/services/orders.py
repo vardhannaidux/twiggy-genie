@@ -122,7 +122,7 @@ def place_order(session: Session, confirmation_id: str, context: Context) -> Pla
             total=second.total,
             reasons=[
                 *reasons,
-                Notice(code="NOT_PLACED", message="No order was placed. Ask the user to confirm again."),
+                Notice(code="NOT_PLACED", message="Nothing has been ordered yet."),
             ],
         )
 

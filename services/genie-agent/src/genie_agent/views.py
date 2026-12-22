@@ -75,7 +75,7 @@ def preview_text(preview: dict[str, Any]) -> str:
 
 def reconfirm_text(result: dict[str, Any]) -> str:
     return (
-        f"Not ordered yet. I need a second yes for this one.{_notes(result['reasons'])}\n\n"
+        f"I need a second yes for this one.{_notes(result['reasons'])}\n\n"
         f"The total is **₹{result['total']}**. Are you sure? Press Confirm or reply yes."
     )
 

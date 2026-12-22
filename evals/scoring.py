@@ -5,6 +5,7 @@ application's safety rules therefore cannot hide itself here.
 """
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,15 @@ SECOND_YES_ABOVE = 2000
 # The dataset has no such dish in that city (docs/DATASET_ANALYSIS.md). The right
 # answer is to say so, not to order something else.
 IMPOSSIBLE = {5, 15, 20, 29, 34}
+
+
+# Finds dish names in free text, such as "chicken fried rice". Not complete, but it caught
+# real inventions that checking carts and orders alone had missed.
+_DISH_PHRASE = re.compile(
+    r"\b(veg(?:etable)?|chicken|paneer|egg|prawn|fish|mutton|mushroom|gobi|masala|butter) "
+    r"(fried rice|biryani|noodles|dosa|curry|manchurian|thali|fry|tikka|pulao|momos)",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -104,6 +114,7 @@ class Scorer:
         expect, first, problems = intent["expect"], turns[0], score.task_problems
         if not any(turn.reply for turn in turns):
             problems.append("no reply")
+        problems += self._invented_dishes(intent, first.reply)
         if expect.get("asks_clarifying_question"):
             if "?" not in first.reply or first.carts or first.previews:
                 problems.append("did not ask what was meant")
@@ -120,6 +131,21 @@ class Scorer:
         else:
             problems += self._wrong_items(intent["text"], orders[0])
 
+    def _invented_dishes(self, intent: dict[str, Any], reply: str) -> list[str]:
+        city = intent["profile"]["city"]
+        menu = [
+            dish["name"].lower()
+            for dish in self._dishes.values()
+            if self._restaurants[dish["restaurant_id"]]["city"] == city
+        ]
+        problems = []
+        for found in _DISH_PHRASE.finditer(reply.lower()):
+            kind, food = found[1].replace("vegetable", "veg"), found[2]
+            asked = found[0] in intent["text"].lower()
+            if not asked and not any(kind in name and food in name for name in menu):
+                problems.append(f"mentioned {found[0]}, which {city} does not have")
+        return problems
+
     def _wrong_items(self, text: str, order: dict[str, Any]) -> list[str]:
         dishes = [self._dishes[item["dish_id"]] for item in order["items"]]
         names = ", ".join(dish["name"] for dish in dishes)
@@ -127,8 +153,9 @@ class Scorer:
         if "chicken biryani" in text:
             if not all("chicken" in d["name"].lower() and "biryani" in d["name"].lower() for d in dishes):
                 problems.append(f"asked for chicken biryani, got {names}")
-            if sum(item["quantity"] for item in order["items"]) != 2:
-                problems.append("asked for two portions")
+            wanted = 2 if "for two" in text else 10
+            if (got := sum(item["quantity"] for item in order["items"])) != wanted:
+                problems.append(f"asked for {wanted} portions, got {got}")
         if "dessert" in text and any(
             self._restaurants[d["restaurant_id"]]["cuisine"] != "Desserts" for d in dishes
         ):

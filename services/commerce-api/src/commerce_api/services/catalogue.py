@@ -20,12 +20,13 @@ from twiggy_shared.normalise import normalise_allergens
 
 from commerce_api.db.models import Dish, Restaurant
 from commerce_api.domain.safety import FoodRules, find_conflicts
-from commerce_api.domain.search import matches, most_similar
+from commerce_api.domain.search import matches, most_similar, shared_words
 from commerce_api.errors import ApiError
 from commerce_api.schemas import MenuFilters, SearchFilters
 from commerce_api.services.context import Context, food_rules
 
 DISHES_PER_RESTAURANT = 3
+SUGGESTED_DISHES = 5
 
 
 def describe_restaurant(restaurant: Restaurant, context: Context) -> dict[str, Any]:
@@ -97,6 +98,38 @@ def _separate_unsafe(dishes: list[Dish], rules: list[FoodRules]) -> _Sorted:
     return _Sorted(safe, hidden, sorted(reasons))
 
 
+def _fitting(dishes: list[Dish], filters: SearchFilters, context: Context) -> list[Dish]:
+    """Dishes that pass every filter except the words and the food rules."""
+    fitting = [d for d in dishes if _fits_numbers(d, filters)]
+    if filters.min_rating is not None:
+        fitting = [d for d in fitting if d.restaurant.rating >= filters.min_rating]
+    if filters.max_eta_minutes is not None:
+        etas = {d.id: context.eta(d.restaurant, [d.prep_minutes]) for d in fitting}
+        fitting = [d for d in fitting if (eta := etas[d.id]) is not None and eta <= filters.max_eta_minutes]
+    return fitting
+
+
+def _nothing_found(
+    in_city: list[Dish], cuisines: list[str], filters: SearchFilters, context: Context
+) -> Notice:
+    """Names real dishes to offer instead. An AI left with nothing tends to invent one."""
+    message = f"Nothing matched. Cuisines in {filters.city or context.profile.city}: {', '.join(cuisines)}."
+    if filters.query:
+        safe = _separate_unsafe(_fitting(in_city, filters, context), _all_rules(filters, context)).safe
+        dishes = [dish for group in safe.values() for dish in group]
+        query = filters.query
+        dishes.sort(key=lambda d: (-shared_words(query, d.name), -d.rating, d.price, d.id))
+        # Sizes such as "(Large)" are the same dish.
+        by_name = {d.name.split(" (")[0]: d for d in reversed(dishes)}
+        offers = sorted(by_name.values(), key=dishes.index)[:SUGGESTED_DISHES]
+        if offers:
+            names = "; ".join(f"{d.name}, ₹{d.price}, {d.restaurant.name}" for d in offers)
+            message += (
+                f" No dish is named '{query}', but these fit the other filters and the profile: {names}."
+            )
+    return Notice(code="NO_MATCH", message=message)
+
+
 def search_restaurants(session: Session, filters: SearchFilters, context: Context) -> SearchResult:
     city = filters.city or context.profile.city
     served = sorted(session.scalars(select(Restaurant.city).distinct()))
@@ -128,12 +161,7 @@ def search_restaurants(session: Session, filters: SearchFilters, context: Contex
         in_city = [d for d in in_city if matches(filters.cuisine, d.restaurant.cuisine)]
 
     named = _match_query(in_city, filters.query)
-    fitting = [d for d in named if _fits_numbers(d, filters)]
-    if filters.min_rating is not None:
-        fitting = [d for d in fitting if d.restaurant.rating >= filters.min_rating]
-    if filters.max_eta_minutes is not None:
-        etas = {d.id: context.eta(d.restaurant, [d.prep_minutes]) for d in fitting}
-        fitting = [d for d in fitting if (eta := etas[d.id]) is not None and eta <= filters.max_eta_minutes]
+    fitting = _fitting(named, filters, context)
     result = _separate_unsafe(fitting, _all_rules(filters, context))
 
     found = []
@@ -157,11 +185,7 @@ def search_restaurants(session: Session, filters: SearchFilters, context: Contex
         hidden_unsafe_dishes=result.hidden,
         hidden_reasons=result.reasons,
         similar_restaurants=_similar(in_city, filters.query) if filters.query and not named else [],
-        notices=[]
-        if found
-        else [
-            Notice(code="NO_MATCH", message=f"Nothing matched. Cuisines in {city}: {', '.join(cuisines)}.")
-        ],
+        notices=[] if found else [_nothing_found(in_city, cuisines, filters, context)],
     )
 
 

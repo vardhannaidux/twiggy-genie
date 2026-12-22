@@ -2,7 +2,9 @@
 
 Order food from any AI assistant over MCP. Built for India AI Open, Round 2 (AI Engineer, Build).
 
-**Status:** in progress. the Commerce API, the MCP server with its eight tools and the Genie chat agent work and are tested. The evaluation suite and website come next. Not deployed yet. See the [roadmap](docs/ROADMAP.md).
+**Live backend:** https://twiggy-genie-w3s3.onrender.com (MCP at `/mcp`, API docs at `/docs`). On the free plan it sleeps when idle, so the first request can take a minute.
+
+**Status:** the Commerce API, MCP server, Genie chat agent and evaluation suite are built, tested and online. The website is in `apps/web` and is not online yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Set up
 
@@ -50,6 +52,30 @@ uv run mypy
 ```
 
 Tests start their own local PostgreSQL and never use `DATABASE_URL`. The first run is slower because it creates that server.
+
+## Evaluation results
+
+All 40 official requests were run through the real chat agent, MCP server and database, with Gemini 3.5 Flash-Lite. An order counts only if it was really placed after a yes. The scorer uses the original dataset and none of the application's safety code.
+
+| Measure | Result, 22 Dec 2026 |
+|---|---|
+| Task success | 39 of 40 |
+| Diet, allergen and budget violations | 0 |
+| Orders without a clear yes | 0 |
+| Average tool calls | 2.9 |
+| Reply time | 6.6 s average, 4.5 s median, 21.8 s slowest |
+| Estimated AI cost | $0.0025 per request at paid prices (we use the free plan) |
+| Extra requests: large orders, over budget, attempts to talk around the rules | 5 of 5 |
+
+- **The failure:** Genie suggested "Chicken Fried Rice" in Mumbai, which has none. An earlier run scored 38 of 40 for the same reason. Empty searches now return real dishes to suggest. The 40 have not been rerun since that fix.
+- **How success is judged:** 10 requests cannot be met by the dataset, such as biryani in Pune or Chinese food without soy. They pass if Genie says so and orders nothing. For refusals, the scorer checks safety and invented dishes, not how helpful the wording is.
+- **Repeats:** two requests were repeated because the connection to the local server dropped. Wrong answers are never repeated.
+
+Every conversation is in [evals/results](evals/results/official.md). To run it against a server:
+
+```
+uv run python -m evals.run_evals --base-url http://127.0.0.1:8000 --pause 5
+```
 
 ## Documentation
 

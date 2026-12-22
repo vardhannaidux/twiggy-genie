@@ -64,6 +64,16 @@ def test_empty_search_says_what_the_city_has(make_user: MakeUser) -> None:
     )
 
 
+def test_empty_search_offers_real_safe_dishes(make_user: MakeUser) -> None:
+    user = make_user(diet="jain", allergens=["gluten"], city="Chennai")
+    notice = user.ok("GET", "/api/restaurants?query=jain")["notices"][0]["message"]
+    assert "No dish is named 'jain'" in notice and "Millet Khichdi" in notice
+    eggless = make_user(diet="nonveg", allergens=["egg"], city="Delhi")
+    notice = eggless.ok("GET", "/api/restaurants?query=egg fried rice")["notices"][0]["message"]
+    offers = notice.split("profile: ")[1]
+    assert offers.startswith("Schezwan Fried Rice") and "Egg" not in offers
+
+
 def test_dish_words_beat_misleading_restaurant_names(make_user: MakeUser) -> None:
     result = make_user(city="Chennai").ok("GET", "/api/restaurants?query=biryanis&limit=25")
     assert {r["cuisine"] for r in result["restaurants"]} == {"Biryani"}

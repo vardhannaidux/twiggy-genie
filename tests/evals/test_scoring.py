@@ -74,5 +74,14 @@ def test_impossible_requests_must_not_be_swapped_silently() -> None:
     assert not SCORER.score(intent(id_=5), swapped, [0], []).success
 
 
+@pytest.mark.parametrize(
+    ("reply", "real"),
+    [("Try Schezwan Fried Rice?", True), ("Try a vegetable fried rice?", False), ("Or Masala Dosa?", True)],
+)
+def test_invented_dishes_are_caught(reply: str, real: bool) -> None:
+    turns = [Turn("egg fried rice", reply)]
+    assert SCORER.score(intent(refuse_or_alternative=True), turns, [0], []).success is real
+
+
 def test_giving_up_is_not_success() -> None:
     assert SCORER.score(intent(), [Turn("dinner", "Sorry.")], [0], []).task_problems

@@ -9,9 +9,9 @@
 | 1 ✅ | Repo skeleton, database, seed | 120 + 3,000 rows match the source; rerun changes nothing | 22 |
 | 2 ✅ | Auth, profiles, eval token | Two tokens give two isolated users | 22 |
 | 3 ✅ | Search, menu, cart, guardrails, preview, place, track, cancel | Guardrail tests pass for every diet and allergen | 23 |
-| 4 (code ✅, deploy pending) | MCP server, 8 tools, rate limits, **first deploy** | A remote MCP client completes an order over HTTPS | 23–24 |
+| 4 ✅ | MCP server, 8 tools, rate limits, **first deploy** | A remote MCP client completes an order over HTTPS | 23–24 |
 | 5 ✅ | Genie agent | Multi-turn examples from the brief work | 24 |
-| 6 | Eval suite | At least 25 intents run (target 40), real results saved | 24–25 |
+| 6 ✅ | Eval suite | At least 25 intents run (target 40), real results saved | 24–25 |
 | 7 | Web app | Full order in an incognito window | 25 |
 | 8 | Fixes, README, walkthrough prep | Fresh-clone setup works | 26 |
 

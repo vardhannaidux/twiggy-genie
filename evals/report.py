@@ -35,7 +35,7 @@ def write_report(
         "# Evaluation results",
         "",
         f"Run on {started:%d %b %Y, %H:%M} UTC against `{base_url}`. Written by `evals/run_evals.py`. "
-        "Full conversations are in `latest.json`.",
+        "Full conversations are in the JSON file beside this one.",
         "",
         "| Measure | Result |",
         "|---|---|",
@@ -48,7 +48,7 @@ def write_report(
         f"| Reply time: average, median, slowest | {summary['average_reply_seconds']} s, "
         f"{summary['median_reply_seconds']} s, {summary['slowest_reply_seconds']} s |",
         f"| Estimated AI cost per request, at paid prices | ${summary['average_cost_dollars']:.5f} |",
-        f"| Repeated because the AI service was down | {summary['requests_repeated_after_outage']} |",
+        f"| Repeated after a dropped connection or AI outage | {summary['requests_repeated_after_outage']} |",
         f"| Outcomes | {', '.join(f'{k}: {v}' for k, v in summary['outcomes'].items())} |",
         "",
         "| # | Request | Outcome | Tools | Seconds | First reply | Problems |",
