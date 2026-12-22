@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  The look comes from Bidri ware, the blackened metal inlaid with silver made near Hyderabad.
+  Surfaces are dark metal, lines are silver, and saffron marks the thing to do next.
+*/
+:root {
+  color-scheme: dark;
+  --kohl: #121316;
+  --metal: #1a1c21;
+  --metal-raised: #23262c;
+  --silver: #c7ccd4;
+  --rice: #f1f2f0;
+  --ash: #a0a6b0;
+  --saffron: #f4a522;
+  --mint: #79c79b;
+  --chilli: #f0735a;
+
+  --background: var(--kohl);
+  --foreground: var(--rice);
+  --card: var(--metal);
+  --card-foreground: var(--rice);
+  --popover: var(--metal);
+  --popover-foreground: var(--rice);
+  --primary: var(--saffron);
+  --primary-foreground: #1c1303;
+  --secondary: var(--metal-raised);
+  --secondary-foreground: var(--rice);
+  --muted: var(--metal-raised);
+  --muted-foreground: var(--ash);
+  --accent: var(--metal-raised);
+  --accent-foreground: var(--rice);
+  --destructive: var(--chilli);
+  --border: rgb(199 204 212 / 0.14);
+  --input: rgb(199 204 212 / 0.28);
+  --ring: var(--saffron);
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-silver: var(--silver);
+  --color-mint: var(--mint);
+  --color-saffron: var(--saffron);
+  --font-sans: var(--font-anek);
+  --font-telugu: var(--font-anek-telugu);
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--saffron);
+    color: #1c1303;
+  }
+}
+
+@utility display {
+  font-stretch: 125%;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
