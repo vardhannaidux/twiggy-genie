@@ -26,6 +26,7 @@ class SeenDish(BaseModel):
 
     # Defaults let conversations saved before these fields existed still load.
     name: str = ""
+    restaurant: str = ""
     spice_level: int = 0
     veg_type: str
     jain_friendly: bool

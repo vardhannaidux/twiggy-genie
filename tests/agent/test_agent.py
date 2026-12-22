@@ -166,6 +166,17 @@ def test_yes_to_a_higher_total_counts_before_any_preview(chat: Chat, scripted_mo
     assert chat.orders() == []
 
 
+def test_a_named_restaurant_is_not_replaced(chat: Chat, scripted_model: ScriptedModel) -> None:
+    scripted_model.will(FIND, ADD, "There is no Spice House 7.")
+    events = chat.say("order from Spice House 7, whatever they recommend")
+    assert "cart" not in names(events)
+    assert any(
+        d["result"].get("error", {}).get("code") == "WRONG_RESTAURANT" for n, d in events if n == "tool_end"
+    )
+    scripted_model.will(FIND, ADD, PREVIEW)
+    assert "preview" in names(chat.say("a dosa from Chaat Hub 1"))
+
+
 def test_ruled_out_or_unknown_dishes_are_blocked(chat: Chat, scripted_model: ScriptedModel) -> None:
     peanut, unseen = call("add_to_cart", dish_id="D0010"), call("add_to_cart", dish_id="D0101")
     scripted_model.will(FIND, [peanut, unseen], "Sorry.")

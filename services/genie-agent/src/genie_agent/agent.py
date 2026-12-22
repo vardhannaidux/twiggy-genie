@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from genie_agent import gate, prompts, views
 from genie_agent.events import Event
-from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes, reply_language
+from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes, named_restaurant, reply_language
 from genie_agent.llm.base import (
     AssistantMessage,
     LanguageModel,
@@ -62,6 +62,7 @@ class Turn:
         self._previewed = False
         self._may_cancel = False
         self._swap: Swap | None = None
+        self._restaurant: str | None = None
         self.usage: list[Usage] = []
         self.tool_calls = 0
 
@@ -79,7 +80,11 @@ class Turn:
         if state.offered_limits and agrees(text):
             state.limits = state.offered_limits
         state.offered_limits = None
-        state.limits = state.limits.updated_from(text)
+        before = state.limits
+        state.limits = before.updated_from(text)
+        if state.limits != before:
+            # "Wait, I am allergic to peanuts" after a preview. The Confirm button must stop working too.
+            state.pending = None
         # "Cancel my order" then "yes" to the AI's question also counts.
         self._may_cancel = asks_to_cancel(text) or (
             is_clear_yes(text) and any(asks_to_cancel(p) for p in previous)
@@ -102,6 +107,8 @@ class Turn:
         if not cart.ok:
             yield self._say("I could not reach the ordering service. Please try again in a moment.")
             return
+        await self._learn_dishes(cart.data)
+        self._restaurant = named_restaurant(text)
         self._swap = find_swap(text, cart.data["items"], self._state.dishes)
         try:
             while self.tool_calls < MAX_TOOL_CALLS:
@@ -141,6 +148,14 @@ class Turn:
             self._state.messages.append(AssistantMessage(text=message))
             yield Event("error", {"code": "MODEL_BUSY", "message": message})
 
+    async def _learn_dishes(self, cart: dict[str, Any]) -> None:
+        """Dishes added on the menu page were never shown in the chat, but its limits apply to them too."""
+        if all(item["dish_id"] in self._state.dishes for item in cart["items"]):
+            return
+        menu = await self._session.call("get_menu", {"restaurant_id": cart["restaurant"]["id"]})
+        if menu.ok:
+            gate.remember_dishes("get_menu", menu.data, self._state)
+
     def _recent(self) -> list[Message]:
         messages = self._state.messages
         starts = [index for index, message in enumerate(messages) if isinstance(message, UserMessage)]
@@ -153,12 +168,16 @@ class Turn:
         blocked: gate.Blocked | None = None
         arguments = call.arguments
         try:
-            arguments = gate.checked_arguments(call, self._state, self._may_cancel, self._swap)
+            arguments = gate.checked_arguments(
+                call, self._state, self._may_cancel, self._swap, self._restaurant
+            )
         except gate.Blocked as error:
             blocked = error
         yield Event("tool_start", {"id": call.id, "name": call.name, "arguments": arguments})
         if blocked is None:
             outcome = await self._session.call(call.name, arguments)
+            if outcome.ok and call.name == "preview_order":
+                await self._learn_dishes(outcome.data)
             try:
                 if outcome.ok:
                     self._apply(call.name, outcome.data)
@@ -264,6 +283,7 @@ class Turn:
         if not outcome.ok:
             yield self._say(f"I could not place the order. {outcome.data['message']}")
             return
+        await self._learn_dishes(outcome.data)
         try:
             self._apply("preview_order", outcome.data)
         except gate.Blocked as error:

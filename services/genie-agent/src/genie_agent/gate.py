@@ -33,7 +33,11 @@ class _CartArguments(BaseModel):
 
 
 def checked_arguments(
-    call: ToolCall, state: ConversationState, may_cancel: bool, swap: Swap | None = None
+    call: ToolCall,
+    state: ConversationState,
+    may_cancel: bool,
+    swap: Swap | None = None,
+    restaurant: str | None = None,
 ) -> dict[str, Any]:
     """The arguments to send, tightened to the chat's limits. Raises Blocked if not allowed."""
     if call.name in HIDDEN_TOOLS:
@@ -43,7 +47,7 @@ def checked_arguments(
     if call.name == "search_restaurants":
         return _tightened_search(call.arguments, state.limits)
     if call.name == "add_to_cart":
-        _check_dish(call.arguments, state, swap)
+        _check_dish(call.arguments, state, swap, restaurant)
     return call.arguments
 
 
@@ -63,7 +67,9 @@ def _tightened_search(arguments: dict[str, Any], limits: Limits) -> dict[str, An
     return tightened
 
 
-def _check_dish(arguments: dict[str, Any], state: ConversationState, swap: Swap | None) -> None:
+def _check_dish(
+    arguments: dict[str, Any], state: ConversationState, swap: Swap | None, restaurant: str | None
+) -> None:
     try:
         wanted = _CartArguments.model_validate(arguments)
     except ValidationError:
@@ -78,23 +84,31 @@ def _check_dish(arguments: dict[str, Any], state: ConversationState, swap: Swap 
         raise Blocked("CHAT_LIMIT", f"The user ruled this out in the chat: it {' and '.join(reasons)}.")
     if swap and (problem := swap.problem(dish)):
         raise Blocked("NOT_A_SWAP", problem)
+    if restaurant and dish.restaurant and restaurant.lower() not in dish.restaurant.lower():
+        raise Blocked(
+            "WRONG_RESTAURANT",
+            f"The user asked for {restaurant}, but this dish is from {dish.restaurant}. If {restaurant} does "
+            "not exist, say so, suggest similar_restaurants from a search for that name, and ask.",
+        )
 
 
 def remember_dishes(tool: str, data: dict[str, Any], state: ConversationState) -> None:
     if tool == "search_restaurants":
-        dishes = [dish for restaurant in data["restaurants"] for dish in restaurant["matching_dishes"]]
+        dishes = [(dish, found["name"]) for found in data["restaurants"] for dish in found["matching_dishes"]]
     elif tool == "get_menu":
-        dishes = data["dishes"]
+        dishes = [(dish, data["restaurant"]["name"]) for dish in data["dishes"]]
     else:
         return
-    for dish in dishes:
-        state.dishes[dish["id"]] = SeenDish.model_validate(dish)
+    for dish, restaurant in dishes:
+        state.dishes[dish["id"]] = SeenDish.model_validate(dish | {"restaurant": restaurant})
 
 
 def remember_usual(usual: Sequence[dict[str, Any]], state: ConversationState) -> None:
     """The user has ordered these before, so the AI may add them without a search."""
     for entry in usual:
-        state.dishes[entry["dish"]["id"]] = SeenDish.model_validate(entry["dish"])
+        state.dishes[entry["dish"]["id"]] = SeenDish.model_validate(
+            entry["dish"] | {"restaurant": entry["restaurant_name"]}
+        )
 
 
 def mark_conflicts(menu: dict[str, Any], limits: Limits) -> None:
@@ -146,7 +160,14 @@ def check_preview(preview: dict[str, Any], state: ConversationState) -> None:
     limits = state.limits
     for item in preview["items"]:
         dish = state.dishes.get(item["dish_id"])
-        if dish and (reasons := limits.conflicts(dish.veg_type, dish.jain_friendly, dish.allergens)):
+        if dish is None:
+            if limits.diet or limits.avoid:
+                message = (
+                    f"{item['name']} has not been checked. Call get_menu for this restaurant, then try again."
+                )
+                raise Blocked("UNKNOWN_DISH", message)
+            continue
+        if reasons := limits.conflicts(dish.veg_type, dish.jain_friendly, dish.allergens):
             raise Blocked("CHAT_LIMIT", f"{item['name']} {' and '.join(reasons)}. Remove it from the cart.")
     offered = limits.model_copy(deep=True)
     problems = []

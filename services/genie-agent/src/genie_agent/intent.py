@@ -23,6 +23,18 @@ _HINGLISH = re.compile(
 )
 
 
+# "from Spice House 7". Every restaurant name ends in a number.
+_FROM_RESTAURANT = re.compile(
+    r"\b(?:from|at)\s+((?:(?!under\b|below\b|within\b|for\b|in\b|max\b|with\b|and\b)[a-z']+\s+){1,4}\d+)\b",
+    re.IGNORECASE,
+)
+
+
+def named_restaurant(text: str) -> str | None:
+    found = _FROM_RESTAURANT.search(text)
+    return " ".join(found[1].split()) if found else None
+
+
 def reply_language(text: str, current: str) -> str:
     """Asked to match the user's language, the AI answered plain English in Hinglish. So code decides."""
     if re.search(r"[^\W\d_a-zA-Z\u00c0-\u024f]", text):

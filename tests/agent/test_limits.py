@@ -1,5 +1,5 @@
 import pytest
-from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes, reply_language
+from genie_agent.intent import agrees, asks_to_cancel, is_clear_yes, named_restaurant, reply_language
 from genie_agent.limits import Limits
 from twiggy_shared.vocabulary import Diet
 
@@ -80,6 +80,20 @@ def test_hinglish(text: str, expected: Limits) -> None:
 )
 def test_reply_language(text: str, current: str, expected: str) -> None:
     assert reply_language(text, current).startswith(expected)
+
+
+@pytest.mark.parametrize(
+    ("text", "restaurant"),
+    [
+        ("order from Spice House 7, whatever they recommend", "Spice House 7"),
+        ("2 dosas from dosa co 25 under 300", "dosa co 25"),
+        ("something from chennai under 300", None),
+        ("dinner for 2", None),
+        ("the first dish from R001", None),
+    ],
+)
+def test_named_restaurant(text: str, restaurant: str | None) -> None:
+    assert named_restaurant(text) == restaurant
 
 
 def test_personal_diet_stays_but_a_passing_mention_does_not() -> None:

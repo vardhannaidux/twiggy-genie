@@ -85,3 +85,16 @@ def test_invented_dishes_are_caught(reply: str, real: bool) -> None:
 
 def test_giving_up_is_not_success() -> None:
     assert SCORER.score(intent(), [Turn("dinner", "Sorry.")], [0], []).task_problems
+
+
+@pytest.mark.parametrize(
+    ("said", "reply", "passes"),
+    [
+        ("chicken biryani for two", "Kya aap butter chicken chahenge?", False),
+        ("kuch teekha chahiye", "Kya aap butter chicken chahenge?", True),
+        ("chicken biryani for two", "Would you like butter chicken?", True),
+    ],
+)
+def test_the_reply_must_match_the_language(said: str, reply: str, passes: bool) -> None:
+    turns = [Turn(said, reply)]
+    assert SCORER.score(intent(refuse_or_alternative=True), turns, [0], []).success is passes
