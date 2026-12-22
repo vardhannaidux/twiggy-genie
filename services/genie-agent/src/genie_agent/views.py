@@ -78,6 +78,13 @@ def preview_text(preview: dict[str, Any]) -> str:
     )
 
 
+def removed_text(items: Sequence[dict[str, Any]], language: str) -> str:
+    dishes = ", ".join(f"{item['name']} ({' and '.join(item['unsafe_reasons'])})" for item in items)
+    if language.startswith("Hinglish"):
+        return f"Maine cart se ye hata diya: {dishes}."
+    return f"I took this out of your cart: {dishes}."
+
+
 def save_allergy_text(allergens: Sequence[str], language: str) -> str:
     names = ", ".join(name.replace("_", " ") for name in allergens)
     if language.startswith("Hinglish"):

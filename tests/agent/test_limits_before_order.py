@@ -45,3 +45,13 @@ def test_no_reminder_without_a_new_allergy(chat: Chat, scripted_model: ScriptedM
     for message in ("hello", "I am allergic to peanuts", "remember, I am allergic to peanuts"):
         events = chat.say(message)
     assert "profile" not in "".join(data["text"] for name, data in events if name == "text")
+
+
+def test_a_removed_dish_is_named(chat: Chat, scripted_model: ScriptedModel) -> None:  # noqa: F811
+    chat.http.post("/api/cart/items", json={"dish_id": PEANUT_DISH})
+    scripted_model.will(
+        [call("add_to_cart", dish_id=PEANUT_DISH, quantity=0, mode="set")], "Your cart is empty."
+    )
+    events = chat.say("I am allergic to peanuts")
+    said = "".join(data["text"] for name, data in events if name == "text")
+    assert "I took this out of your cart: Lemon Rice (Regular) (contains peanut)." in said

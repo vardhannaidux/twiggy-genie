@@ -71,6 +71,8 @@ class Turn:
         self._may_cancel = False
         # Set when a tool showed a real order in this turn, so the AI may talk about it.
         self._saw_order = False
+        # Cart dishes ruled out by what the user just said.
+        self._unsafe: list[dict[str, Any]] = []
         self._swap: Swap | None = None
         self._restaurant: str | None = None
         self.usage: list[Usage] = []
@@ -108,6 +110,11 @@ class Turn:
         )
         async for event in self._think(text, food_rules_changed):
             yield event
+        if self._unsafe and (cart := await self._session.call("view_cart", {})).ok:
+            # The AI takes them out but then only says "Your cart is empty".
+            left = {item["dish_id"] for item in cart.data["items"]}
+            if removed := [item for item in self._unsafe if item["dish_id"] not in left]:
+                yield self._add(views.removed_text(removed, state.language))
         new = [a for a in state.limits.avoid if a not in before.avoid and a not in self._profile["allergens"]]
         if new and re.search("allerg", text, re.IGNORECASE):
             yield self._add(views.save_allergy_text(new, state.language))
@@ -129,7 +136,9 @@ class Turn:
             return
         await self._learn_dishes(cart.data)
         if food_rules_changed and cart.data["items"]:
-            yield Event("cart", gate.flag_cart(cart.data, self._state))
+            flagged = gate.flag_cart(cart.data, self._state)
+            self._unsafe = [item for item in flagged["items"] if item["unsafe_reasons"]]
+            yield Event("cart", flagged)
         self._restaurant = named_restaurant(text)
         self._swap = find_swap(text, cart.data["items"], self._state.dishes)
         try:
