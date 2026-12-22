@@ -100,11 +100,14 @@ for (const dish of await readdir(assets)) {
       return { view, alt: info.alt, ...files };
     }),
   );
-  const bowl = `/assets/food/${dish}/bowl.webp`;
-  await writeFile(
-    path.join(root, "public", bowl),
-    await cutOut(path.join(folder, asset.cutout.source), asset.cutout.area, 720),
-  );
+  // Only a dish in a round bowl, seen from above, can be cut out.
+  const bowl = asset.cutout && `/assets/food/${dish}/bowl.webp`;
+  if (bowl) {
+    await writeFile(
+      path.join(root, "public", bowl),
+      await cutOut(path.join(folder, asset.cutout.source), asset.cutout.area, 720),
+    );
+  }
   manifest[dish] = { dish: asset.dish, approved: asset.approved, disclosure: asset.disclosure, bowl, views };
 }
 await writeFile(path.join(root, "src/lib/food-images.json"), JSON.stringify(manifest, null, 2) + "\n");

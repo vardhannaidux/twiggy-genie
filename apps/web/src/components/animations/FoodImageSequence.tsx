@@ -3,25 +3,26 @@
 import { useGSAP } from "@gsap/react";
 import { useRef, type ReactNode } from "react";
 
-import type { FoodSet, FoodView } from "@/lib/food-images";
+import type { FoodView } from "@/lib/food-images";
 import { cn } from "@/lib/utils";
 
 import { buildFoodSequence } from "./food-sequence-timeline";
 
 type Props = {
-  images: FoodSet;
+  /** The scenes in order. They may show one dish from several angles, or a different dish each. */
+  views: FoodView[];
   /** One caption for each view. The first is shown on arrival and holds the page heading. */
   captions: ReactNode[];
 };
 
 /**
- * Full-screen dish that changes angle as the page scrolls.
+ * Full-screen food that changes scene as the page scrolls.
  * With reduced motion the first view stays still and the others follow as ordinary pictures.
  */
-export function FoodImageSequence({ images, captions }: Props) {
+export function FoodImageSequence({ views: all, captions }: Props) {
   const section = useRef<HTMLElement>(null);
   useGSAP(() => buildFoodSequence(section.current!), { scope: section });
-  const views = images.views.slice(0, captions.length);
+  const views = all.slice(0, captions.length);
 
   return (
     <>
@@ -36,7 +37,7 @@ export function FoodImageSequence({ images, captions }: Props) {
             <div data-pointer className="absolute inset-0">
               {views.map((view, index) => (
                 <Picture
-                  key={view.view}
+                  key={view.desktop}
                   view={view}
                   first={index === 0}
                   className={cn(
@@ -74,7 +75,7 @@ export function FoodImageSequence({ images, captions }: Props) {
       </section>
       <div className="hidden space-y-16 px-4 py-16 motion-reduce:block sm:px-8 lg:px-12">
         {views.slice(1).map((view, index) => (
-          <div key={view.view} className="grid items-center gap-6 lg:grid-cols-2">
+          <div key={view.desktop} className="grid items-center gap-6 lg:grid-cols-2">
             <Picture view={view} className="w-full rounded-xl" />
             {captions[index + 1]}
           </div>

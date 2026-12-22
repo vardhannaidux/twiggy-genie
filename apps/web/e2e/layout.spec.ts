@@ -77,7 +77,7 @@ test("home: reduced motion shows still pictures @layout", async ({ page }) => {
     .first()
     .evaluate((s) => (s as HTMLElement).offsetHeight / innerHeight);
   expect(height).toBeLessThan(1.6);
-  await expect(page.getByRole("heading", { name: "Checked from every angle" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Checked three times over" })).toBeVisible();
   expect(await page.locator("section [data-frame='side']").isVisible()).toBe(false);
 });
 

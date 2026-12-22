@@ -4,7 +4,7 @@ import { FoodImageSequence } from "@/components/animations/FoodImageSequence";
 import { HeroAnimation } from "@/components/animations/HeroAnimation";
 import { Mark } from "@/components/logo";
 import { buttonVariants } from "@/components/ui/button";
-import { foodImages } from "@/lib/food-images";
+import { foodImages, type FoodView } from "@/lib/food-images";
 import { cn } from "@/lib/utils";
 
 import { StartLink } from "./start-link";
@@ -39,7 +39,7 @@ const captions = [
   <Caption key="talk" title="“Spicy, under ₹300, no peanuts”">
     <p>Talk the way you’d talk to a friend. Price, time and allergy limits you mention are kept for the whole chat.</p>
   </Caption>,
-  <Caption key="check" title="Checked from every angle">
+  <Caption key="check" title="Checked three times over">
     <p>Your diet and allergies are checked when a dish enters the cart, when you review it, and again as you order.</p>
   </Caption>,
   <Caption key="yes" title="Nothing moves until you say yes">
@@ -47,12 +47,30 @@ const captions = [
   </Caption>,
 ];
 
+const MASTER = "hyderabadi-chicken-biryani";
+// Each scene shows its own dish once that dish has approved images in assets/food.
+// Until then it shows the biryani from the angle named here.
+const SCENES = [
+  { dish: MASTER, view: "front" },
+  { dish: "chilli-paneer", view: "side" },
+  { dish: "veg-thali", view: "top" },
+  { dish: "gulab-jamun", view: "close" },
+];
+
+function heroViews(): FoodView[] {
+  const find = (dish: string, view: string) => foodImages(dish)?.views.find((v) => v.view === view);
+  // All or nothing: a mix of new dishes and biryani angles would look like a mistake.
+  const own = SCENES.map(({ dish, view }) => find(dish, view));
+  const shown = own.every(Boolean) ? own : SCENES.map(({ view }) => find(MASTER, view));
+  return shown.filter((view) => view !== undefined);
+}
+
 export function Hero() {
-  const images = foodImages("hyderabadi-chicken-biryani");
-  if (images) {
+  const views = heroViews();
+  if (views.length) {
     return (
       <HeroAnimation>
-        <FoodImageSequence images={images} captions={captions} />
+        <FoodImageSequence views={views} captions={captions} />
       </HeroAnimation>
     );
   }

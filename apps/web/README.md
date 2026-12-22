@@ -89,6 +89,8 @@ They show Hyderabadi Chicken Biryani, a real dish in the dataset. They were made
 - **Approval:** the owner approved these four on 22 December 2026. New images appear on the site only when `"approved": true` is set in `asset.json`. Until then the hero has no pictures. To preview them locally, set `NEXT_PUBLIC_PREVIEW_UNAPPROVED_IMAGES=1`.
 - **Video:** none was made. The hero does not need one.
 
+**A different dish in each hero scene:** `src/components/home/hero.tsx` already names one for each scene: biryani, chilli paneer (`side`), veg thali (`top`) and gulab jamun (`close`). When all four have approved images with those view names, the hero switches to them by itself. Until then it shows the biryani from four angles.
+
 To add or replace a dish, edit a folder in `assets/food` and run `npm run images`. It writes AVIF files at 16:9 and 4:5, and the cut-out bowl, to `public/assets/food`.
 
 ## Tests

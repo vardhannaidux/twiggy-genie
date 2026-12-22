@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /** The biryani bowl from above, without its background. Decoration only, so screen readers skip it. */
 export function Bowl({ className, sizes, eager = false }: { className?: string; sizes: string; eager?: boolean }) {
   const images = foodImages("hyderabadi-chicken-biryani");
-  if (!images) return null;
+  if (!images?.bowl) return null;
   return (
     <Image
       src={images.bowl}
