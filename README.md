@@ -111,9 +111,11 @@ The bridge was tested by a script that placed an order on a local server. Other 
 
 ## Deploy
 
-`render.yaml` describes the Render service. Choose New > Blueprint in Render, pick this repository and enter `DATABASE_URL`. `docker compose up --build` runs the same container locally with its own database; this has **not been tested yet**.
+`render.yaml` describes the Render service. Choose New > Blueprint in Render, pick this repository and enter `DATABASE_URL`. `docker compose up --build` runs the same container locally with its own database. GitHub repeats this setup on an empty machine at every push.
 
 ## Checks
+
+[![Checks](https://github.com/vardhannaidux/twiggy-genie/actions/workflows/checks.yml/badge.svg)](https://github.com/vardhannaidux/twiggy-genie/actions/workflows/checks.yml) GitHub runs these, the browser tests and the Docker setup at every push.
 
 ```
 uv run pytest

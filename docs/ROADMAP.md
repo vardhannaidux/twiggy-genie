@@ -1,6 +1,6 @@
 # Roadmap
 
-**Deadline: 26 Dec 2026, 11:59 PM IST.** Late submissions are not scored. The live link must stay up until 31 Jan 2027. ([rules](https://acciojob.com/aiopen/rules))
+**Deadline: 27 Dec 2026, 11:59 PM IST.** Late submissions are not scored. The live link must stay up until 31 Jan 2027. ([rules](https://acciojob.com/aiopen/rules))
 
 ## 1. Milestones
 
