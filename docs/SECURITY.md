@@ -1,6 +1,6 @@
 # Security and guardrails
 
-Status: **proposed**. Each control gets a test before its milestone is done.
+Status: the Commerce API controls in section 2 are built and tested. MCP, agent and rate-limit controls are still **proposed**.
 
 ## 1. Trust boundaries
 

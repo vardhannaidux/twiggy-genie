@@ -11,6 +11,7 @@ from commerce_api.domain.normalise import normalise_allergens
 from commerce_api.errors import ApiError
 from commerce_api.schemas import LoginRequest, ProfileInput, ProfileUpdate, SignupRequest
 from commerce_api.security import hash_password, hash_token, new_token, password_matches
+from commerce_api.services.carts import lock_cart
 
 
 def _new_profile(data: ProfileInput) -> Profile:
@@ -101,6 +102,9 @@ def update_profile(session: Session, user: User, changes: ProfileUpdate) -> None
     if "allergens" in fields:
         allergens = normalise_allergens(fields.pop("allergens"))
         fields |= {"allergens": allergens.known, "unverified_allergens": allergens.unverified}
+    # Taking the cart lock and raising its version voids any open confirmation, so an
+    # order previewed under the old profile cannot be placed under the new one.
+    lock_cart(session, user.id).version += 1
     for name, value in fields.items():
         setattr(user.profile, name, value)
     session.commit()

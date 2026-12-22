@@ -2,7 +2,7 @@
 
 Order food from any AI assistant over MCP. Built for India AI Open, Round 2 (AI Engineer, Build).
 
-**Status:** in progress. Milestones 1 and 2 of 8 are done: catalogue database, accounts, profiles and evaluation tokens. See the [roadmap](docs/ROADMAP.md).
+**Status:** in progress. Milestones 1 to 3 of 8 are done: the full Commerce API, with search, carts, guardrails and orders. The MCP server, agent and website come next. See the [roadmap](docs/ROADMAP.md).
 
 ## Set up
 

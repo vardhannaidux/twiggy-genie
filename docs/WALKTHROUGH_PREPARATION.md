@@ -57,3 +57,40 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 - **How do you handle two sign-ups with one email at the same time?** A unique constraint in the database decides. Checking first would leave a gap.
 - **Why refuse "vegan"?** It is not a supported diet, and treating it as "veg" would allow dairy.
 - **Why does "nuts" mean two allergens?** It is ambiguous, so we take the safer reading.
+
+## Milestone 3: search, cart, guardrails and orders
+
+**Problem.** Someone may trust this app with an allergy, and an AI may be the one calling it. So the rules must hold even if the AI is wrong or has been tricked.
+
+**How it works**
+
+1. `domain/safety.py` is the only place that decides if a dish is allowed. A dish is safe only if every check passes.
+2. Adding to the cart, previewing and placing all call it, because a profile or menu can change in between.
+3. A preview returns a random confirmation id tied to the user and the cart version. Any change raises the version, so old ids stop working.
+4. Placing locks the cart row, checks the id, checks all rules again and creates the order, in one transaction.
+5. Above ₹2,000 or over budget, the first attempt places nothing and returns a second id, so the user must be asked again.
+
+**Alternatives considered.** Checking safety in the prompt: an AI can ignore a prompt. A signed confirmation token with no database row: cannot be made single use. A background worker for order stages: extra moving parts, and it would keep the database awake.
+
+**Security.** Another user's order id or confirmation id gives the same answer as one that does not exist. Descriptions, where the injections are, never appear in search or menu results.
+
+**Testing.** All 3,000 dishes against 4 diets and all 128 allergen combinations, compared with a separate checker that reads the raw file. Eight colliding place calls create one order. We also broke six rules on purpose, one at a time, to check that the tests notice.
+
+**What failed and the fix.** Breaking the rules exposed a **weak test**. With the cart lock removed, the parallel-order test still passed: the eight requests were not really overlapping. The test now holds the cart row until all eight are waiting, then lets them go. With the lock removed it now fails, as it should. Three design problems were found and solved while building:
+
+| Problem | Solution |
+|---|---|
+| None of the 8 tools can remove an item, but "make it two" needs it | `add_to_cart` has a `set` mode, and 0 removes |
+| Searching "biryani" matched seafood shops named "Biryani Hub" | Dish and cuisine words win over restaurant names |
+| A sped-up demo left only seconds to cancel | The first minute runs in real time |
+
+**Where AI assisted.** Claude Code wrote the code and tests.
+
+**What I verified.** _To fill in. Suggestions, at http://127.0.0.1:8000/docs: with a peanut allergy, try to add D0010 and see it refused; preview, change the cart, then try the old confirmation id; order D0001 six times (₹2,058) and see it ask twice._
+
+### Likely questions
+
+- **How do you stop an AI from ordering without permission?** It needs an id that only a preview creates. In our own chat, the AI will not have the order tool at all. For other AI apps we cannot prove a person saw the preview, and we say so openly.
+- **What if two order requests arrive together?** The cart lock makes them take turns. The second sees a used id. A unique constraint is the backup.
+- **How do you calculate delivery time?** Slowest dish plus travel: straight-line distance × 1.3 at 25 km/h from the city centre. The factor, speed and centre are our assumptions.
+- **Is the dish data reliable for allergies?** Only as good as the labels. There are no ingredients or cross-contamination data, so we never call a dish "allergen-free".

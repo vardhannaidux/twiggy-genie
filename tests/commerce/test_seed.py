@@ -12,7 +12,7 @@ from commerce_api.seed import seed
 from sqlalchemy import Engine, select, text, update
 from sqlalchemy.exc import IntegrityError
 
-DATASET = Path(__file__).resolve().parents[2] / "dataset/original/twiggy_genie_v1"
+from tests.conftest import DATASET
 
 
 def stored(engine: Engine, model: type[Dish] | type[Restaurant]) -> list[dict[str, Any]]:

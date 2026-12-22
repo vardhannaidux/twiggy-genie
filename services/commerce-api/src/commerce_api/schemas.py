@@ -1,6 +1,6 @@
 """Request and response bodies."""
 
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import (
@@ -13,7 +13,7 @@ from pydantic import (
     StringConstraints,
     model_validator,
 )
-from twiggy_shared.vocabulary import Allergen, Diet
+from twiggy_shared.vocabulary import SPICE_MAX, SPICE_MIN, Allergen, Diet
 
 from commerce_api.domain.normalise import normalise_city, normalise_diet
 
@@ -83,3 +83,49 @@ class MeResponse(BaseModel):
     id: UUID
     email: str | None
     profile: ProfileResponse
+
+
+Spice = Annotated[int, Field(ge=SPICE_MIN, le=SPICE_MAX)]
+Query = Annotated[str, StringConstraints(max_length=100, strip_whitespace=True)]
+
+
+class MenuFilters(BaseModel):
+    # A misspelt filter must fail. Ignoring it would return dishes the user ruled out.
+    model_config = ConfigDict(extra="forbid")
+
+    query: Query | None = None
+    max_price: Annotated[int, Field(gt=0)] | None = None
+    min_spice: Spice | None = None
+    max_spice: Spice | None = None
+    safe_only: bool = False
+
+
+class SearchFilters(MenuFilters):
+    safe_only: Literal[True] = Field(default=True, description="Search always hides unsafe dishes")
+    cuisine: Query | None = None
+    city: CityInput | None = None
+    max_eta_minutes: Annotated[int, Field(gt=0)] | None = None
+    min_rating: Annotated[float, Field(ge=0, le=5)] | None = None
+    open_only: bool = True
+    diet: DietInput | None = Field(default=None, description="Narrows the profile, never loosens it")
+    exclude_allergens: AllergensInput = []
+    limit: Annotated[int, Field(ge=1, le=25)] = 10
+
+
+class CartItemRequest(BaseModel):
+    dish_id: Annotated[str, StringConstraints(max_length=16)]
+    quantity: Annotated[int, Field(ge=0, le=50)] = 1
+    mode: Literal["add", "set"] = Field(
+        default="add", description="set makes quantity the new amount; set with 0 removes the dish"
+    )
+    replace_cart: bool = Field(default=False, description="Empty a cart from another restaurant first")
+
+    @model_validator(mode="after")
+    def adding_needs_a_quantity(self) -> Self:
+        if self.mode == "add" and self.quantity == 0:
+            raise ValueError("quantity must be at least 1, or use mode set to remove a dish")
+        return self
+
+
+class PlaceOrderRequest(BaseModel):
+    confirmation_id: Annotated[str, StringConstraints(max_length=200)]

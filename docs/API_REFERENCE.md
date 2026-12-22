@@ -1,6 +1,6 @@
 # API and MCP reference
 
-Status: health, evaluation token, auth and profile routes are built. The rest is the **proposed contract**. Field names follow the dataset README. Compare them with the official brief before building (ROADMAP, "What I need from you").
+Status: the Commerce API (section 1) is built. Sections 2 to 4 are the **proposed contract**. Live schemas: `/docs` on a running server. Field names follow the dataset README. Compare them with the official brief before building (ROADMAP, "What I need from you").
 
 ## 1. Commerce API
 
@@ -46,6 +46,18 @@ PATCH /api/me/profile   {"budget": null}   changes only the fields sent
 
 Sign-up also accepts `allergens`, `city` and `budget`. Tokens last 30 days (`TOKEN_TTL_DAYS`).
 
+### Search behaviour
+
+- Query words match dish and cuisine names first. Restaurant names are used only if nothing else matches, because they mislead: "Biryani Hub 96" sells seafood.
+- Unsafe dishes are left out, but counted in `hidden_unsafe_dishes` with `hidden_reasons`, so an agent can explain a refusal.
+- If nothing matches a query, `similar_restaurants` lists close names. "Spice House 7" suggests R007.
+- Restaurants serving at this moment come first, then by rating.
+- Unknown filter names are rejected, so a typo cannot silently drop a limit.
+
+### Notices
+
+Carts, menus and previews carry `notices`: `OVER_BUDGET`, `HIGH_VALUE`, `OUTSIDE_OPEN_HOURS`, `OUT_OF_DELIVERY_AREA`, `RESTAURANT_CLOSED`. They inform and do not block.
+
 ### Errors
 
 ```json
@@ -62,6 +74,8 @@ Sign-up also accepts `allergens`, `city` and `budget`. Tokens last 30 days (`TOK
 | `DIET_CONFLICT`, `ALLERGEN_CONFLICT`, `ALLERGEN_UNVERIFIABLE` | 409 | Safety refusal |
 | `RESTAURANT_CLOSED` | 409 | Not taking orders |
 | `CART_RESTAURANT_CONFLICT`, `CART_EMPTY` | 409 | Cart problem |
+| `QUANTITY_LIMIT` | 422 | More than 50 of one dish |
+| `CITY_UNKNOWN` | 409 | No city in the profile, or one we cannot locate |
 | `CONFIRMATION_INVALID`, `_EXPIRED`, `_USED`, `_STALE` | 409 | Confirmation refused |
 | `CANCEL_NOT_ALLOWED` | 409 | Order already being prepared |
 
@@ -71,11 +85,11 @@ Sign-up also accepts `allergens`, `city` and `budget`. Tokens last 30 days (`TOK
 
 | Tool | Input | Output |
 |---|---|---|
-| `search_restaurants` | `query?`, `cuisine?`, `city?`, `max_price?`, `min_spice?`, `max_spice?`, `max_eta_minutes?`, `min_rating?`, `open_only=true`, `exclude_allergens?`, `diet?`, `limit=10` (max 25) | `restaurants[]`: id, name, city, cuisine, rating, is_open, open_hours, distance_km, min_eta_minutes, matching_dishes[] (up to 3 safe dishes); `total`; `notice?` |
+| `search_restaurants` | `query?`, `cuisine?`, `city?`, `max_price?`, `min_spice?`, `max_spice?`, `max_eta_minutes?`, `min_rating?`, `open_only=true`, `exclude_allergens?`, `diet?`, `limit=10` (max 25) | `restaurants[]`: id, name, city, cuisine, rating, is_open, open_hours, distance_km, min_eta_minutes, matching_dishes[] (up to 3 safe dishes); `total`; `hidden_unsafe_dishes`; `hidden_reasons[]`; `similar_restaurants[]`; `notices[]` |
 | `get_menu` | `restaurant_id`, `query?`, `max_price?`, `min_spice?`, `max_spice?`, `safe_only=false` | restaurant; `dishes[]`: all dataset fields plus eta_minutes, `safe_for_you`, `unsafe_reasons[]` |
 | `add_to_cart` | `dish_id`, `quantity=1` (0–50), `mode="add"` or `"set"`, `replace_cart=false` | cart |
-| `view_cart` | none | cart: restaurant, items[], total, eta_minutes, warnings[], version |
-| `preview_order` | none | cart fields, address, `confirmation_id`, `expires_at`, `requires_reconfirmation`, `reasons[]` |
+| `view_cart` | none | cart: restaurant, items[], total, eta_minutes, notices[], version |
+| `preview_order` | none | cart fields, address, `confirmation_id`, `expires_at`, `requires_reconfirmation`, `reconfirmation_reasons[]` |
 | `place_order` | `confirmation_id` | `status`: `placed` with order, or `reconfirmation_required` with a new `confirmation_id` and `reasons[]` |
 | `track_order` | `order_id` | order: status, items, total, eta_minutes, minutes_remaining, events[] |
 | `cancel_order` | `order_id` | order |

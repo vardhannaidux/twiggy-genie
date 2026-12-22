@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
 
-from commerce_api.api import accounts
+from commerce_api.api import accounts, catalogue, orders
 from commerce_api.config import Settings, get_settings
 from commerce_api.db.session import build_engine
 from commerce_api.errors import install_error_handlers
@@ -23,7 +23,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Twiggy Commerce API", version="0.1.0", lifespan=lifespan)
     install_error_handlers(app)
-    app.include_router(accounts.router)
+    for module in (accounts, catalogue, orders):
+        app.include_router(module.router)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:

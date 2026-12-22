@@ -1,6 +1,6 @@
 # Architecture
 
-Status: catalogue, accounts and tokens are built (milestones 1 and 2). The rest is the agreed design. See ROADMAP.md.
+Status: the Commerce API is built (milestones 1 to 3). The rest is the agreed design. See ROADMAP.md.
 
 ## 1. System
 
@@ -77,7 +77,8 @@ erDiagram
   restaurants ||--o{ orders : receives
   carts ||--o{ cart_items : contains
   dishes ||--o{ cart_items : in
-  carts ||--o{ confirmations : previewed_as
+  users ||--o{ confirmations : previews
+  confirmations ||--o| orders : allows
   orders ||--|{ order_items : contains
   orders ||--|{ order_events : logs
   conversations ||--o{ messages : contains
@@ -90,15 +91,15 @@ erDiagram
 | `auth_tokens` | token_hash (unique), user_id, expires_at, revoked_at |
 | `restaurants` | id, name, city, cuisine, description, lat, lng, rating, opens_at, closes_at, is_open, price_band |
 | `dishes` | id, restaurant_id, name, veg_type, jain_friendly, spice_level, allergens[], price, prep_minutes, rating |
-| `carts` | id, user_id (unique), restaurant_id, **version** |
-| `cart_items` | cart_id, dish_id, quantity; unique (cart_id, dish_id) |
-| `confirmations` | id_hash (unique), user_id, cart_id, cart_version, total, stage, reasons[], expires_at, consumed_at |
-| `orders` | id, user_id, restaurant_id, status, total, address snapshot, eta_minutes, stage timestamps, confirmation_id (**unique**) |
+| `carts` | user_id (key), restaurant_id, **version** |
+| `cart_items` | user_id + dish_id (key), quantity, added_at |
+| `confirmations` | id_hash (key), user_id, cart_version, total, stage, expires_at, consumed_at |
+| `orders` | id, user_id, restaurant_id, status, total, delivery_address, prep_minutes, travel_minutes, simulation_speed, placed_at, confirmation_hash (**unique**) |
 | `order_items` | order_id, dish_id, name, unit price and quantity snapshot |
-| `order_events` | order_id, from_status, to_status, at |
+| `order_events` | order_id + status (key), at |
 | `conversations`, `messages` | user_id, state, constraints, pending preview; role, content, tool trace |
 
-Money is integer rupees. The unique `orders.confirmation_id` means even a code bug cannot create two orders from one confirmation.
+Money is integer rupees. The unique `orders.confirmation_hash` means even a code bug cannot create two orders from one confirmation.
 
 ## 5. Authentication
 
@@ -165,7 +166,9 @@ Dishes cook in parallel, so we take the longest prep time. The road factor and s
 
 Lifecycle: `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`, plus `CANCELLED` from PLACED or ACCEPTED only.
 
-At order time the simulator schedules a time for each stage from the ETA, divided by `SIM_TIME_SCALE` so a demo finishes in minutes. A pure function `advance(order, now)` applies due transitions in order and records events. It runs when an order is read or cancelled, and from a background task only while orders are active. An always-on poller would keep the free Neon database awake and use up its monthly compute. Statuses survive restarts because they derive from stored times.
+Every stage time is fixed when the order is placed: accepted after 15 seconds, preparing after 60 seconds, then cooking and travel run `SIMULATION_SPEED` times faster than real time (10 by default, so a 30-minute order takes about 4 minutes). The first minute is never sped up, so there is always time to cancel.
+
+`domain/lifecycle.py` works out the status from those times and the clock. Reading or cancelling an order records any stages reached since the last look, each with the time it was due. There is no background worker: it would keep the free Neon database awake, and nobody could tell the difference, because a status only matters when someone reads it.
 
 ## 9. Trade-offs to be ready to explain
 

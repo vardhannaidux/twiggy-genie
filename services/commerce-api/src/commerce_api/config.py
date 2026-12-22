@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,7 +12,12 @@ class Settings(BaseSettings):
 
     # Secret, so that printing or logging the settings never reveals the password.
     database_url: SecretStr
-    token_ttl_days: int = 30
+    token_ttl_days: int = Field(default=30, gt=0)
+    confirmation_ttl_minutes: int = Field(default=5, gt=0)
+    # Simulated minutes that pass per real minute once cooking starts.
+    simulation_speed: float = Field(default=10, gt=0)
+    # Off by default: is_open always blocks orders, open_hours only warns (ROADMAP, D1).
+    enforce_open_hours: bool = False
     dataset_dir: Path = Path("dataset/original/twiggy_genie_v1")
 
     @field_validator("database_url")

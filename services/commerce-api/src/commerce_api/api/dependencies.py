@@ -1,7 +1,7 @@
 """What routes can ask for: a database session, the token and the current user."""
 
 from collections.abc import Iterator
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from commerce_api.db.models import User
 from commerce_api.errors import unauthenticated
 from commerce_api.services import accounts
+from commerce_api.services.context import Context
 
 _bearer = HTTPBearer(auto_error=False, description="Token from sign-up, login or /api/eval/token")
 
@@ -48,3 +49,14 @@ def _current_user(token: BearerToken, session: SessionDep) -> User:
 
 
 CurrentUser = Annotated[User, Depends(_current_user)]
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _context(request: Request, user: CurrentUser, now: Annotated[datetime, Depends(_now)]) -> Context:
+    return Context(user=user, now=now, settings=request.app.state.settings)
+
+
+ContextDep = Annotated[Context, Depends(_context)]

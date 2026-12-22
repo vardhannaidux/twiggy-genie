@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 1 ✅ | Repo skeleton, database, seed | 120 + 3,000 rows match the source; rerun changes nothing | 22 |
 | 2 ✅ | Auth, profiles, eval token | Two tokens give two isolated users | 22 |
-| 3 | Search, menu, cart, guardrails, preview, place, track, cancel | Guardrail tests pass for every diet and allergen | 23 |
+| 3 ✅ | Search, menu, cart, guardrails, preview, place, track, cancel | Guardrail tests pass for every diet and allergen | 23 |
 | 4 | MCP server, 8 tools, rate limits, **first deploy** | A remote MCP client completes an order over HTTPS | 23–24 |
 | 5 | Genie agent | Multi-turn examples from the brief work | 24 |
 | 6 | Eval suite | At least 25 intents run (target 40), real results saved | 24–25 |
@@ -22,15 +22,15 @@ Deploying at milestone 4 rather than the end is deliberate: hosting problems are
 | Requirement | Component | Milestone | Proof |
 |---|---|---|---|
 | Fresh user per eval token | Commerce auth | 2 | `test_accounts` |
-| Cart and order isolation | Commerce repositories | 2, 3 | `test_accounts` (profiles); carts and orders at 3 |
+| Cart and order isolation | Commerce repositories | 2, 3 | `test_accounts`, `test_orders` |
 | Eight MCP tools, typed | MCP server | 4 | `test_mcp_tools` |
 | Bearer auth on `/mcp` | Token verifier | 4 | `test_mcp_auth` |
-| Confirmation rules | Confirmations | 3 | `test_confirmation` (expired, reused, stale, wrong user, parallel) |
-| Diet and allergen safety | `domain/safety` | 3 | Every dish × diet × allergen |
-| Fresh confirmation above ₹2,000 | Confirmations | 3 | `test_reconfirmation` (2,000 and 2,001) |
-| Closed restaurants refused | Order service | 3 | All 9 closed restaurants |
-| ETA = prep + travel | `domain/eta` | 3 | `test_eta` |
-| Lifecycle and cancel rules | `domain/lifecycle` | 3 | `test_lifecycle` |
+| Confirmation rules | Confirmations | 3 | `test_orders` (expired, reused, stale, wrong user, parallel) |
+| Diet and allergen safety | `domain/safety` | 3 | `test_safety`: every dish × diet × allergen combination |
+| Fresh confirmation above ₹2,000 | Confirmations | 3 | `test_orders` (2,000 and 2,001) |
+| Closed restaurants refused | Order service | 3 | `test_safety`: all 9 closed restaurants |
+| ETA = prep + travel | `domain/eta` | 3 | `test_catalogue`, `test_orders` |
+| Lifecycle and cancel rules | `domain/lifecycle` | 3 | `test_orders` |
 | Injection resistance | MCP output, agent gate | 4, 5 | 8 dataset cases plus planted ones |
 | Streaming, traces, live cart | Agent, web | 5, 7 | Manual and browser check |
 | Eval of 25+ intents, 7 metrics | `evals/` | 6 | Saved results file |
