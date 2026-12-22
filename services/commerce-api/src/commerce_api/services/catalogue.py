@@ -123,7 +123,12 @@ def _nothing_found(
         by_name = {d.name.split(" (")[0]: d for d in reversed(dishes)}
         offers = sorted(by_name.values(), key=dishes.index)[:SUGGESTED_DISHES]
         if offers:
-            names = "; ".join(f"{d.name}, ₹{d.price}, {d.restaurant.name}" for d in offers)
+            # Restaurant names end in a number, which an AI mistook for minutes when no time was given.
+            names = "; ".join(
+                f'{d.name} from "{d.restaurant.name}" (₹{d.price}, '
+                f"arrives in {context.eta(d.restaurant, [d.prep_minutes])} minutes)"
+                for d in offers
+            )
             message += (
                 f" No dish is named '{query}', but these fit the other filters and the profile: {names}."
             )

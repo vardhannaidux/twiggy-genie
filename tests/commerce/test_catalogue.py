@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime, time
 
@@ -72,6 +73,7 @@ def test_empty_search_offers_real_safe_dishes(make_user: MakeUser) -> None:
     notice = eggless.ok("GET", "/api/restaurants?query=egg fried rice")["notices"][0]["message"]
     offers = notice.split("profile: ")[1]
     assert offers.startswith("Schezwan Fried Rice") and "Egg" not in offers
+    assert re.search(r'from "[^"]+ \d+" \(₹\d+, arrives in \d+ minutes\)', offers)
 
 
 def test_dish_words_beat_misleading_restaurant_names(make_user: MakeUser) -> None:

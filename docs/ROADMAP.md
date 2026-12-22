@@ -12,7 +12,7 @@
 | 4 ✅ | MCP server, 8 tools, rate limits, **first deploy** | A remote MCP client completes an order over HTTPS | 23–24 |
 | 5 ✅ | Genie agent | Multi-turn examples from the brief work | 24 |
 | 6 ✅ | Eval suite | At least 25 intents run (target 40), real results saved | 24–25 |
-| 7 (code ✅, deploy and image approval pending) | Web app | Full order in an incognito window | 25 |
+| 7 (code ✅, deploy pending) | Web app | Full order in an incognito window | 25 |
 | 8 | Fixes, README, walkthrough prep | Fresh-clone setup works | 26 |
 
 Deploying at milestone 4 rather than the end is deliberate: hosting problems are the most likely cause of a missed deadline. If time runs short, cut in this order: animations, order history page, signup polish. Never cut guardrail tests, the eval suite or the deploy.

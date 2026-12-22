@@ -18,6 +18,9 @@ if __name__ == "__main__":
         port=int(port),
         # One process, because rate limits are counted in memory.
         workers=1,
+        # Must outlast the idle time of every client, or a request can arrive just as the
+        # connection closes. Our own HTTP clients drop idle connections after 5 seconds.
+        timeout_keep_alive=75,
         proxy_headers=True,
         forwarded_allow_ips="*",
     )
