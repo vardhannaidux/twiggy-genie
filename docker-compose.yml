@@ -20,13 +20,18 @@ services:
     ports: ["8000:8000"]
     depends_on:
       db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 3s
+      retries: 30
 
   seed:
     build:
       context: .
       dockerfile: deploy/Dockerfile
     environment: *backend
-    command: sh -c "alembic -c services/commerce-api/alembic.ini upgrade head && twiggy-seed"
+    command: twiggy-seed
     depends_on:
-      db: { condition: service_healthy }
+      # The backend creates the tables when it starts. Doing it in two places at once fails.
+      backend: { condition: service_healthy }
     restart: on-failure
