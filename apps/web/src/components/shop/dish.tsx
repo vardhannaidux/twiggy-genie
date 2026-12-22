@@ -48,7 +48,11 @@ export function Stepper({ dishId, name, quantity }: { dishId: string; name: stri
   const { setQuantity, changing } = useShop();
   const busy = changing !== null;
   return (
-    <div className="inline-flex h-9 items-center rounded-lg border border-input" role="group" aria-label={`Quantity of ${name}`}>
+    <div
+      className="inline-flex h-9 items-center rounded-lg border border-input"
+      role="group"
+      aria-label={`Quantity of ${name}`}
+    >
       <Button
         variant="ghost"
         size="icon-sm"
@@ -102,7 +106,13 @@ export function DishCard({
           {dish.spice_level !== undefined && <Spice level={dish.spice_level} />}
           {dish.eta_minutes ? <span className="tabular">{dish.eta_minutes} min</span> : null}
           {dish.allergens?.length ? (
-            <span>Contains {dish.allergens.map((a) => ALLERGENS[a] ?? a).join(", ").toLowerCase()}</span>
+            <span>
+              Contains{" "}
+              {dish.allergens
+                .map((a) => ALLERGENS[a] ?? a)
+                .join(", ")
+                .toLowerCase()}
+            </span>
           ) : null}
         </div>
         {unsafe && (

@@ -45,7 +45,7 @@ flowchart LR
 | PostgreSQL on Neon | Row locks and constraints are needed for safe ordering. Free plan does not expire | SQLite: weak concurrency. Render free Postgres: deleted after 30 days, before 31 Jan |
 | Hand-written agent loop with explicit states | Small, testable, explainable line by line. The confirmation gate is plain code | LangGraph: adds a framework to explain for a single loop |
 | LLM behind a small adapter | Gemini today, chosen by the owner for its free tier. `LLM_MODELS` lists models to try in order. Another provider needs one new class | Hard-coding one vendor |
-| Next.js, TypeScript, Tailwind, shadcn/ui on Vercel | Fast to build, streaming support | Framer Motion/GSAP: skip unless time remains |
+| Next.js, TypeScript, Tailwind, shadcn/ui on Vercel | Fast to build, streaming support. GSAP runs on the home page only, so chat stays light | A video hero: heavier, and it cannot follow the scroll |
 
 **Why one container?** The three services are separate packages that only talk over HTTP. Running them in one container gives graders a single base URL and costs one instance instead of three. They can be split by changing `COMMERCE_API_URL` and `MCP_URL`. The trade-off is that they scale and fail together. Run one worker, because rate limits are counted in process memory. `deploy/app.py` joins the services; the MCP server still reaches the Commerce API over HTTP, inside the container.
 

@@ -3,13 +3,7 @@
 export type Diet = "veg" | "eggetarian" | "jain" | "nonveg";
 export type VegType = "veg" | "egg" | "nonveg";
 export type Allergen = "dairy" | "egg" | "gluten" | "peanut" | "shellfish" | "soy" | "tree_nut";
-export type OrderStatus =
-  | "PLACED"
-  | "ACCEPTED"
-  | "PREPARING"
-  | "OUT_FOR_DELIVERY"
-  | "DELIVERED"
-  | "CANCELLED";
+export type OrderStatus = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
 
 export type Notice = { code: string; message: string };
 
@@ -122,8 +116,7 @@ export type Conversation = {
 
 // Genie shortens tool results before showing them: empty fields are left out.
 export type ToolDish = Pick<Dish, "id" | "name" | "price"> & Partial<Dish>;
-export type ToolRestaurant = Pick<Restaurant, "id" | "name"> &
-  Partial<RestaurantMatch> & { dishes?: ToolDish[] };
+export type ToolRestaurant = Pick<Restaurant, "id" | "name"> & Partial<RestaurantMatch> & { dishes?: ToolDish[] };
 export type ToolResult = {
   restaurants?: ToolRestaurant[];
   total?: number;

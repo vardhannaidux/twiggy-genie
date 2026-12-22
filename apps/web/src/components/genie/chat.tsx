@@ -18,8 +18,8 @@ export function Chat() {
   const { me } = useSession();
   const { messages, busy, restoring, send, startOver } = useGenie();
   const end = useRef<HTMLDivElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
+  const lastTop = useRef(0);
 
   useEffect(() => {
     // Follow the answer, unless the reader has scrolled up to look at something.
@@ -29,10 +29,12 @@ export function Chat() {
   return (
     <section className="flex min-w-0 flex-1 flex-col" aria-label="Chat with Genie">
       <div
-        ref={scroller}
         className="flex-1 overflow-y-auto overscroll-contain"
         onScroll={({ currentTarget: box }) => {
-          pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+          // Only moving up means the reader left. A long reply also creates distance from the end.
+          if (box.scrollTop < lastTop.current - 4) pinned.current = false;
+          if (box.scrollHeight - box.scrollTop - box.clientHeight < 40) pinned.current = true;
+          lastTop.current = box.scrollTop;
         }}
       >
         <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6" role="log" aria-busy={busy}>
@@ -65,7 +67,8 @@ function Welcome({ profile, onPick }: { profile?: Profile; onPick: (text: string
       <h1 className="display text-4xl sm:text-5xl">What are you hungry for?</h1>
       {profile && (
         <p className="mt-4 max-w-md text-muted-foreground">
-          Genie already knows you&apos;re {profile.diet === "nonveg" ? "happy to eat everything" : DIETS[profile.diet].label.toLowerCase()}
+          Genie already knows you&apos;re{" "}
+          {profile.diet === "nonveg" ? "happy to eat everything" : DIETS[profile.diet].label.toLowerCase()}
           {profile.allergens.length ? `, avoid ${profile.allergens.join(", ").replaceAll("_", " ")}` : ""}
           {profile.budget ? `, and like to stay under ${rupees(profile.budget)}` : ""}.
         </p>
@@ -142,7 +145,15 @@ function Composer({
     <form onSubmit={submit} className="border-t bg-background px-4 py-3 sm:px-6">
       <div className="mx-auto flex max-w-2xl items-end gap-2">
         {onStartOver && (
-          <Button type="button" variant="ghost" size="icon-lg" onClick={onStartOver} disabled={busy} aria-label="New chat" title="New chat">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            onClick={onStartOver}
+            disabled={busy}
+            aria-label="New chat"
+            title="New chat"
+          >
             <RotateCcw />
           </Button>
         )}

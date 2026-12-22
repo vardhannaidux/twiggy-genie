@@ -46,13 +46,22 @@ export function ToolCall({ run }: { run: ToolRun }) {
             aria-hidden
           />
           <span className="min-w-0 flex-1">
-            {run.state === "running" ? running : failed ? (run.state === "blocked" ? "Stopped by a safety check" : "Refused by Twiggy") : done}
+            {run.state === "running"
+              ? running
+              : failed
+                ? run.state === "blocked"
+                  ? "Stopped by a safety check"
+                  : "Refused by Twiggy"
+                : done}
             <code className="ml-2 text-xs break-all text-muted-foreground">{run.name}</code>
           </span>
           {run.duration_ms !== undefined && (
             <span className="tabular text-xs text-muted-foreground">{run.duration_ms} ms</span>
           )}
-          <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden />
+          <ChevronDown
+            className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")}
+            aria-hidden
+          />
         </button>
         {failed && reason && <p className="px-3 pb-2.5 text-sm break-words text-muted-foreground">{reason}</p>}
         {open && (
@@ -103,8 +112,8 @@ function Results({ run }: { run: ToolRun }) {
       )}
       {result.hidden_unsafe_dishes ? (
         <p className="text-sm text-muted-foreground">
-          {result.hidden_unsafe_dishes} {result.hidden_unsafe_dishes === 1 ? "dish" : "dishes"} left out because of
-          your diet or allergies.
+          {result.hidden_unsafe_dishes} {result.hidden_unsafe_dishes === 1 ? "dish" : "dishes"} left out because of your
+          diet or allergies.
         </p>
       ) : null}
     </div>

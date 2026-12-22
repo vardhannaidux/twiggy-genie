@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Latin, Anek_Telugu } from "next/font/google";
+import { Anek_Latin } from "next/font/google";
+import localFont from "next/font/local";
 
 import { SessionProvider } from "@/components/account/session";
 
 import "./globals.css";
 
 const anek = Anek_Latin({ variable: "--font-anek", subsets: ["latin"], axes: ["wdth"] });
-// One decorative word on the home page, so it is not preloaded.
-const anekTelugu = Anek_Telugu({ variable: "--font-anek-telugu", subsets: ["telugu"], preload: false });
+// Anek Telugu (SIL Open Font License) cut down to the letters of the one phrase on the home page.
+const anekTelugu = localFont({ variable: "--font-anek-telugu", src: "./anek-telugu-subset.woff2", preload: false });
 
 export const metadata: Metadata = {
   title: { default: "Twiggy Genie: say what you're hungry for", template: "%s | Twiggy Genie" },

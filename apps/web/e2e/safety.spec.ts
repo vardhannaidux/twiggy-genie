@@ -14,8 +14,17 @@ test("text from restaurants and the AI is never treated as HTML", async ({ page 
       body: sse([
         ["conversation", { id }],
         ["tool_start", { id: "1", name: "search_restaurants", arguments: { query: attack } }],
-        ["tool_end", { id: "1", name: "search_restaurants", ok: true, blocked_by_genie: false, duration_ms: 1,
-          result: { restaurants: [{ id: "R1", name: attack, dishes: [{ id: "D1", name: attack, price: 1 }] }] } }],
+        [
+          "tool_end",
+          {
+            id: "1",
+            name: "search_restaurants",
+            ok: true,
+            blocked_by_genie: false,
+            duration_ms: 1,
+            result: { restaurants: [{ id: "R1", name: attack, dishes: [{ id: "D1", name: attack, price: 1 }] }] },
+          },
+        ],
         ["text", { text: `**${attack}**\n- ${attack}` }],
         ["done", { tool_calls: 1, usage: [] }],
       ]),

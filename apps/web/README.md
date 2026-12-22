@@ -1,3 +1,99 @@
 # Twiggy Genie web app
 
-Setup, tests and design notes are written up at the end of this milestone.
+Next.js 16, TypeScript, Tailwind CSS 4, shadcn/ui, GSAP with ScrollTrigger, Lenis and Motion.
+
+## Set up
+
+Needs Node 22 or later and the [backend](../../README.md#set-up) running.
+
+```
+cd apps/web
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. `NEXT_PUBLIC_API_URL` is the backend's address and is fixed when the app is built.
+
+To deploy on Vercel, set the root directory to `apps/web` and `NEXT_PUBLIC_API_URL` to the backend's HTTPS address. **Not deployed yet.**
+
+## Pages
+
+| Page | What it does |
+|---|---|
+| `/` | Scroll-driven hero, how it works, the safety rules, MCP address |
+| `/signup`, `/login` | Accounts, with diet, allergies, city and budget |
+| `/genie` | Chat with streamed answers, visible MCP tool calls, restaurant and dish cards |
+| `/menu` | Search and order without the AI, for when it is busy |
+| `/orders`, `/profile` | Tracking, cancelling, and changing diet or budget |
+
+The cart, order review and tracking sit in a side column on large screens and in a bottom sheet on small ones.
+
+## How ordering stays safe
+
+The server enforces every rule. The app adds these:
+
+- An order needs a press on Confirm, or a typed yes in the chat. The dishes, total, address and delivery time are shown first.
+- Above ₹2,000 or over budget, the server asks again. The second button ignores clicks for one second, so a double click cannot answer both questions.
+- If the connection drops while ordering, pressing again reuses the same single-use id. It finds the first order rather than making another.
+- Changing the cart or the profile cancels the review.
+- Restaurant and AI text is only ever shown as plain text. A content security policy lets the page contact this site and the backend only.
+
+The login token is kept in `localStorage`, because the API uses bearer tokens and no cookies. A script running on the page could read it, which is why the two points above matter.
+
+## Animation
+
+| File in `src/components/animations` | Purpose |
+|---|---|
+| `FoodImageSequence.tsx` | Reusable: give it an image set and one caption for each view |
+| `food-sequence-timeline.ts` | The GSAP timeline: crossfade and turn, round reveal, then a zoom into the rice |
+| `inlay-steps.tsx` | The silver line that draws itself beside the four steps |
+| `smooth-scroll.tsx` | Lenis, on the home page only and never on touch screens |
+
+The hero is pinned with CSS `position: sticky`, so nothing jumps while loading. With reduced motion, the views appear as ordinary still pictures. GSAP Flip is not used, because nothing needed it. The chat pages load no GSAP.
+
+## Design
+
+The look comes from Bidri ware, blackened metal inlaid with silver, made in Bidar near Hyderabad. Surfaces are dark metal and thin lines are silver. Saffron marks the next thing to do. Type is Anek, an Indian type family, stretched wide for headings.
+
+## AI-generated images
+
+**The food images are illustrations made with AI. They are not photographs of any restaurant's dish.** The site says so on the hero and in the footer.
+
+They show Hyderabadi Chicken Biryani, a real dish in the dataset. They were made on 22 December 2026 with free public tools and no paid credits.
+
+| View | Made with | Reference |
+|---|---|---|
+| Front (master) | Qwen-Image-2512 | Text prompt only |
+| Side | FLUX.1 Kontext [dev] | Front |
+| Top | FLUX.1 Kontext [dev] | Front |
+| Close-up | A crop of the front view, no new generation | Front |
+
+- **Prompts and settings** are in `assets/food/hyderabadi-chicken-biryani/asset.json`.
+- **Mobile versions** extend the plain backdrop above and below the bowl, using code rather than AI.
+- **Known gap:** the side view is a low three-quarter angle, not the 45° asked for. The free daily limit ran out before a better one could be made.
+- **Approval:** images appear on the site only when `"approved": true` is set in `asset.json`. Until then the hero has no pictures. To preview them locally, set `NEXT_PUBLIC_PREVIEW_UNAPPROVED_IMAGES=1`.
+- **Video:** none was made. The hero does not need one.
+
+To add or replace a dish, edit a folder in `assets/food` and run `npm run images`. It writes AVIF files at 16:9 and 4:5.
+
+## Tests
+
+```
+npm run build:e2e
+npm test
+```
+
+They use your installed Chrome against the real API, MCP server and a private PostgreSQL. `DATABASE_URL` is never used. Only the AI is replaced, by simple keyword rules. Each test starts in an empty browser, as an incognito window does, and fails on any unexpected console error or failed request.
+
+**Testing with the real AI** uses your Gemini quota. Start the backend with `USE_REAL_AI=1 uv run python apps/web/e2e/backend.py` from the repository root, then run `npm test -- real-ai --project=desktop` with `REAL_AI=1`.
+
+Results on 22 December 2026: 26 passed on desktop, tablet (820 px) and mobile (Pixel 7). The real AI conversation also passed. Tests ran in Chrome only, not Safari or Firefox.
+
+## Screenshots
+
+`SCREENSHOTS=1 npm test -- layout` refreshes them.
+
+| Chat | Second confirmation on a phone |
+|---|---|
+| ![Chat with search results](screenshots/genie-2-results-desktop.jpg) | ![Second confirmation](screenshots/genie-4-second-yes-mobile.jpg) |

@@ -1,0 +1,94 @@
+"use client";
+
+import { useGSAP } from "@gsap/react";
+import { useRef, type ReactNode } from "react";
+
+import type { FoodSet, FoodView } from "@/lib/food-images";
+import { cn } from "@/lib/utils";
+
+import { buildFoodSequence } from "./food-sequence-timeline";
+
+type Props = {
+  images: FoodSet;
+  /** One caption for each view. The first is shown on arrival and holds the page heading. */
+  captions: ReactNode[];
+};
+
+/**
+ * Full-screen dish that changes angle as the page scrolls.
+ * With reduced motion the first view stays still and the others follow as ordinary pictures.
+ */
+export function FoodImageSequence({ images, captions }: Props) {
+  const section = useRef<HTMLElement>(null);
+  useGSAP(() => buildFoodSequence(section.current!), { scope: section });
+  const views = images.views.slice(0, captions.length);
+
+  return (
+    <>
+      <section
+        ref={section}
+        className="relative motion-reduce:h-auto!"
+        style={{ height: `${views.length * 105}svh` }}
+        aria-label="Introduction"
+      >
+        <div className="sticky top-0 h-svh min-h-[34rem] overflow-hidden motion-reduce:relative">
+          {views.map((view, index) => (
+            <Picture
+              key={view.view}
+              view={view}
+              first={index === 0}
+              className={cn(
+                "absolute inset-x-0 top-0 w-full object-cover will-change-transform max-lg:aspect-[4/5] max-lg:h-auto max-lg:mask-b-from-65% max-lg:portrait:max-h-[78svh] lg:inset-0 lg:h-full",
+                index > 0 && "invisible opacity-0 motion-reduce:hidden",
+              )}
+            />
+          ))}
+          <div className="absolute inset-0 bg-linear-to-t from-background from-8% via-background/70 via-35% to-transparent to-70% lg:via-background/45" />
+          {captions.map((caption, index) => (
+            <div
+              key={index}
+              data-caption
+              className={cn(
+                "absolute inset-x-0 bottom-0 px-4 pb-8 sm:px-8 lg:px-12 lg:pb-12",
+                index > 0 && "invisible opacity-0 motion-reduce:hidden",
+              )}
+            >
+              {caption}
+            </div>
+          ))}
+          <p className="absolute top-18 right-4 rounded-md bg-background/65 px-2 py-1 text-xs text-silver sm:right-8 lg:right-12">
+            AI-made illustration
+          </p>
+        </div>
+      </section>
+      <div className="hidden space-y-16 px-4 py-16 motion-reduce:block sm:px-8 lg:px-12">
+        {views.slice(1).map((view, index) => (
+          <div key={view.view} className="grid items-center gap-6 lg:grid-cols-2">
+            <Picture view={view} className="w-full rounded-xl" />
+            {captions[index + 1]}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Picture({ view, first = false, className }: { view: FoodView; first?: boolean; className?: string }) {
+  return (
+    <picture className="contents">
+      <source media="(min-width: 64rem)" srcSet={view.desktop} width={1600} height={900} />
+      {/* Already AVIF in the two sizes needed, so next/image would only add a server step. */}
+      <img
+        src={view.mobile}
+        alt={view.alt}
+        width={900}
+        height={1125}
+        loading={first ? "eager" : "lazy"}
+        fetchPriority={first ? "high" : "low"}
+        decoding={first ? "sync" : "async"}
+        className={className}
+        data-frame={view.view}
+      />
+    </picture>
+  );
+}

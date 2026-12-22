@@ -23,9 +23,7 @@ export function RestaurantCard({ restaurant, dishes }: { restaurant: ToolRestaur
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
             {restaurant.cuisine && <span>{restaurant.cuisine}</span>}
             {restaurant.rating !== undefined && <Rating value={restaurant.rating} />}
-            {restaurant.min_eta_minutes ? (
-              <span className="tabular">from {restaurant.min_eta_minutes} min</span>
-            ) : null}
+            {restaurant.min_eta_minutes ? <span className="tabular">from {restaurant.min_eta_minutes} min</span> : null}
             {restaurant.distance_km != null && <span className="tabular">{restaurant.distance_km} km</span>}
             {!open && <span className="text-destructive">Closed</span>}
           </p>

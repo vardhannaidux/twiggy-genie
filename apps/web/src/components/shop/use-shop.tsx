@@ -167,7 +167,9 @@ function ShopState({ token, children }: { token: string | null; children: ReactN
           await reloadCart();
         } else if (isUnreachable(error)) {
           // The review stays: its id works only once, so pressing again cannot order twice.
-          setProblem("The connection dropped, so we don't know if the order went through. Press again to check. It can't be ordered twice.");
+          setProblem(
+            "The connection dropped, so we don't know if the order went through. Press again to check. It can't be ordered twice.",
+          );
         } else {
           setReview(null);
           setProblem(messageOf(error));

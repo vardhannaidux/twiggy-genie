@@ -20,7 +20,10 @@ export function Mark({ className }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link href="/" className="inline-flex items-center gap-2 rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    <Link
+      href="/"
+      className="inline-flex items-center gap-2 rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       <Mark />
       Twiggy Genie
     </Link>

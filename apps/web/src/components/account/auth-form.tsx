@@ -45,9 +45,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setBusy(true);
     setProblem(null);
     try {
-      const { token: next } = signUp
-        ? await api.signUp({ ...account, ...readTaste(form) })
-        : await api.logIn(account);
+      const { token: next } = signUp ? await api.signUp({ ...account, ...readTaste(form) }) : await api.logIn(account);
       signIn(next);
     } catch (error) {
       setProblem(explain(error));

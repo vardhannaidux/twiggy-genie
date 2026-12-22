@@ -37,5 +37,4 @@ export const STATUS: Record<OrderStatus, { label: string; detail: string }> = {
 export const JOURNEY: OrderStatus[] = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 export const isActive = (status: OrderStatus) => status !== "DELIVERED" && status !== "CANCELLED";
 
-export const clock = (iso: string) =>
-  new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+export const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });

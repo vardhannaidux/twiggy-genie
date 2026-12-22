@@ -117,7 +117,9 @@ test("a changed cart cancels the review", async ({ page }) => {
   await call("POST", "/api/cart/items", { dish_id: cart.items[0].dish_id, quantity: 3, mode: "set" });
   await page.getByTestId("confirm-order").click();
   await expect(page.getByText(/out of date/)).toBeVisible();
-  await expect(page.getByTestId("review-total")).toHaveText(`₹${(cart.items[0].unit_price * 3).toLocaleString("en-IN")}`);
+  await expect(page.getByTestId("review-total")).toHaveText(
+    `₹${(cart.items[0].unit_price * 3).toLocaleString("en-IN")}`,
+  );
   expect(await call("GET", "/api/orders")).toHaveLength(0);
 });
 

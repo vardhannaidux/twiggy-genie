@@ -109,7 +109,9 @@ export function OrderTracker({ initial, onChange }: { initial: Order; onChange?:
               >
                 {cancelled ? <X className="size-3.5" /> : at ? <Check className="size-3.5" strokeWidth={3} /> : null}
               </span>
-              <span className={cn("flex flex-1 justify-between", !at && "text-muted-foreground", now && "font-semibold")}>
+              <span
+                className={cn("flex flex-1 justify-between", !at && "text-muted-foreground", now && "font-semibold")}
+              >
                 {STATUS[status].label}
                 {at && <span className="tabular text-sm font-normal text-muted-foreground">{clock(at)}</span>}
               </span>

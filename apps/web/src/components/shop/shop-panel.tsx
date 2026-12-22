@@ -1,6 +1,8 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
+import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
+import * as m from "motion/react-m";
 import { useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,8 @@ import { useShop } from "./use-shop";
 
 /** Cart, then review, then tracking. A column on large screens, a sheet on small ones. */
 export function ShopPanel() {
+  // Only one of the two may exist, or an order would be tracked twice.
+  if (!useIsLarge()) return null;
   return (
     <aside className="hidden w-[23rem] shrink-0 overflow-y-auto border-l bg-card p-6 lg:block" aria-label="Your order">
       <PanelContent />
@@ -38,18 +42,29 @@ function PanelContent() {
           {problem}
         </p>
       )}
-      {review ? (
-        <OrderReview review={review} />
-      ) : placed ? (
-        <>
-          <OrderTracker key={placed.id} initial={placed} />
-          <Button variant="ghost" className="mt-4 w-full" onClick={() => setPlaced(null)}>
-            Start another order
-          </Button>
-        </>
-      ) : (
-        <CartView />
-      )}
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
+          <m.div
+            key={review ? "review" : placed ? placed.id : "cart"}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+          >
+            {review ? (
+              <OrderReview review={review} />
+            ) : placed ? (
+              <>
+                <OrderTracker key={placed.id} initial={placed} />
+                <Button variant="ghost" className="mt-4 w-full" onClick={() => setPlaced(null)}>
+                  Start another order
+                </Button>
+              </>
+            ) : (
+              <CartView />
+            )}
+          </m.div>
+        </MotionConfig>
+      </LazyMotion>
     </>
   );
 }
@@ -60,9 +75,7 @@ function CartView() {
     return (
       <section data-testid="cart" data-count={0}>
         <h2 className="text-xl font-semibold">Your cart</h2>
-        <p className="mt-1 text-muted-foreground">
-          Empty for now. Dishes you add, or ask Genie to add, show up here.
-        </p>
+        <p className="mt-1 text-muted-foreground">Empty for now. Dishes you add, or ask Genie to add, show up here.</p>
       </section>
     );
   }
@@ -152,7 +165,12 @@ function SmallScreenBar() {
   if (!count && !attention && !problem) return null;
   return (
     <div className="border-t bg-card p-3">
-      <Button size="lg" variant={review ? "default" : "secondary"} className="w-full justify-between" onClick={() => setOpened(true)}>
+      <Button
+        size="lg"
+        variant={review ? "default" : "secondary"}
+        className="w-full justify-between"
+        onClick={() => setOpened(true)}
+      >
         <span className="inline-flex items-center gap-2">
           <ShoppingBag aria-hidden />
           {review ? "Check your order" : count ? "View cart" : placed ? "Track order" : "Something went wrong"}

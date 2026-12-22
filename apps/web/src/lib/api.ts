@@ -68,8 +68,7 @@ const queryString = (params: object) => {
 export const api = {
   signUp: (body: ProfileInput & { email: string; password: string }) =>
     json<{ token: string }>("POST", "/api/auth/signup", null, body),
-  logIn: (body: { email: string; password: string }) =>
-    json<{ token: string }>("POST", "/api/auth/login", null, body),
+  logIn: (body: { email: string; password: string }) => json<{ token: string }>("POST", "/api/auth/login", null, body),
   logOut: (token: string) => json<void>("POST", "/api/auth/logout", token),
   me: (token: string) => json<Me>("GET", "/api/me", token),
   updateProfile: (token: string, body: Partial<ProfileInput>) => json<Me>("PATCH", "/api/me/profile", token, body),

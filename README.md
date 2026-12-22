@@ -4,7 +4,7 @@ Order food from any AI assistant over MCP. Built for India AI Open, Round 2 (AI 
 
 **Live backend:** https://twiggy-genie-w3s3.onrender.com (MCP at `/mcp`, API docs at `/docs`). On the free plan it sleeps when idle, so the first request can take a minute.
 
-**Status:** the Commerce API, MCP server, Genie chat agent and evaluation suite are built, tested and online. The website is in `apps/web` and is not online yet. See the [roadmap](docs/ROADMAP.md).
+**Status:** the Commerce API, MCP server, Genie chat agent and evaluation suite are built, tested and online. The [website](apps/web/README.md) is built and tested, but not online yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Set up
 
@@ -83,6 +83,7 @@ uv run python -m evals.run_evals --base-url http://127.0.0.1:8000 --pause 5
 - [Architecture](docs/ARCHITECTURE.md)
 - [API and MCP reference](docs/API_REFERENCE.md)
 - [Security](docs/SECURITY.md)
+- [Web app](apps/web/README.md), including how the AI-made food images were produced
 - [Walkthrough preparation](docs/WALKTHROUGH_PREPARATION.md)
 
 ## AI usage

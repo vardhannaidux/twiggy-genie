@@ -5,15 +5,18 @@ export const API = "http://127.0.0.1:8010";
 /** Fails any test whose page logs an error, throws, or gets an unexpected failed response. */
 export const test = base.extend<{ allow: RegExp }>({
   allow: [/^$/, { option: true }],
-  page: async ({ page, allow }, use) => {
+  page: async ({ page, allow }, run) => {
     const problems: string[] = [];
     const note = (text: string) => {
       if (!allow.test(text)) problems.push(text);
     };
-    page.on("console", (message) => message.type() === "error" && note(`console: ${message.text()} ${message.location().url}`));
+    page.on(
+      "console",
+      (message) => message.type() === "error" && note(`console: ${message.text()} ${message.location().url}`),
+    );
     page.on("pageerror", (error) => note(`exception: ${error.message}`));
     page.on("response", (r) => r.status() >= 400 && note(`HTTP ${r.status()} ${r.url()}`));
-    await use(page);
+    await run(page);
     expect(problems).toEqual([]);
   },
 });

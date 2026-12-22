@@ -1,0 +1,72 @@
+{
+  "dish": "Hyderabadi Chicken Biryani",
+  "datasetExample": "D0083",
+  "approved": false,
+  "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
+  "views": {
+    "front": {
+      "source": "front.webp",
+      "role": "master",
+      "alt": "Chicken biryani in a dark clay bowl, seen from the front, with steam rising",
+      "model": "Qwen-Image-2512 (Apache-2.0)",
+      "tool": "https://huggingface.co/spaces/Qwen/Qwen-Image-2512",
+      "settings": {
+        "seed": 5,
+        "steps": 28,
+        "guidance": 4
+      },
+      "prompt": "Photorealistic Hyderabadi chicken dum biryani in a dark handmade clay bowl. Long separate basmati grains, mostly white with soft patches of saffron orange. Two pieces of chicken coated in deep reddish-brown masala, half buried in the rice. Crisp dark-brown fried onions scattered on top, a few torn mint leaves, light steam. Warm golden light from the left, soft shadow on the right, plain deep charcoal background, dark charcoal tabletop, premium food photography, 85mm lens. Eye-level front view, bowl centred, full bowl visible with generous empty space around it. No text, no logo, no people.",
+      "mobile": {
+        "centre": 0.5,
+        "keepWidth": 0.74
+      }
+    },
+    "side": {
+      "source": "side.webp",
+      "reference": "front.webp",
+      "alt": "The same bowl of biryani from the side",
+      "model": "FLUX.1 Kontext [dev]",
+      "tool": "https://huggingface.co/spaces/mcp-tools/FLUX.1-Kontext-Dev",
+      "settings": {
+        "seed": 5,
+        "steps": 20,
+        "guidance": 2.5
+      },
+      "prompt": "Rotate the camera 45 degrees to the right and move it slightly higher, a three-quarter view of the bowl from the right side, shallow depth of field, background softly blurred. The full bowl is visible. Keep the same dish: same dark clay bowl, same masala chicken pieces, same fried onions, same mint, same white and saffron rice, same warm light from the left, same plain dark charcoal tabletop and background. No text, no people.",
+      "mobile": {
+        "centre": 0.5,
+        "keepWidth": 0.72
+      }
+    },
+    "top": {
+      "source": "top.webp",
+      "reference": "front.webp",
+      "alt": "The same bowl of biryani from directly above, its round rim fully visible",
+      "model": "FLUX.1 Kontext [dev]",
+      "tool": "https://huggingface.co/spaces/mcp-tools/FLUX.1-Kontext-Dev",
+      "settings": {
+        "seed": 5,
+        "steps": 20,
+        "guidance": 2.5
+      },
+      "prompt": "Change the camera to a directly overhead top-down flat-lay view, looking straight down into the bowl. The bowl rim is a full circle, centred, fully visible, with charcoal tabletop around it. Keep the same dish: same dark clay bowl, same masala chicken pieces, same fried onions, same mint, same white and saffron rice, same warm light from the left, same plain dark charcoal tabletop and background. No text, no people.",
+      "mobile": {
+        "centre": 0.5,
+        "keepWidth": 0.6
+      }
+    },
+    "close": {
+      "source": "front.webp",
+      "crop": {
+        "left": 510,
+        "top": 222,
+        "width": 720,
+        "height": 405
+      },
+      "alt": "Close-up of saffron rice, masala chicken, fried onions and mint",
+      "model": "None. A macro crop of the front view",
+      "tool": "scripts/build-food-images.mjs",
+      "prompt": "Macro close-up of rice and spices, steam rising."
+    }
+  }
+}

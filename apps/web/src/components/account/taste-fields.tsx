@@ -20,7 +20,14 @@ export function TasteFields({ profile }: { profile?: Profile }) {
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {(Object.keys(DIETS) as Diet[]).map((diet) => (
             <label key={diet} className={`${chip} py-2`}>
-              <input type="radio" name="diet" value={diet} required defaultChecked={profile?.diet === diet} className="sr-only" />
+              <input
+                type="radio"
+                name="diet"
+                value={diet}
+                required
+                defaultChecked={profile?.diet === diet}
+                className="sr-only"
+              />
               <span>
                 <span className="block font-medium">{DIETS[diet].label}</span>
                 <span className="block text-sm text-muted-foreground">{DIETS[diet].hint}</span>
@@ -49,11 +56,18 @@ export function TasteFields({ profile }: { profile?: Profile }) {
         <Label htmlFor="other" className="mt-3 mb-1.5">
           Something else
         </Label>
-        <Input id="other" name="other" maxLength={200} value={other} onChange={(e) => setOther(e.target.value)} placeholder="Sesame, mustard" />
+        <Input
+          id="other"
+          name="other"
+          maxLength={200}
+          value={other}
+          onChange={(e) => setOther(e.target.value)}
+          placeholder="Sesame, mustard"
+        />
         {other.trim() && (
           <p className="mt-1.5 text-sm text-saffron">
-            Restaurants don&apos;t record every allergen. If ours can&apos;t be checked for this one, we won&apos;t let any dish
-            into your cart.
+            Restaurants don&apos;t record every allergen. If ours can&apos;t be checked for this one, we won&apos;t let
+            any dish into your cart.
           </p>
         )}
       </fieldset>
@@ -81,7 +95,17 @@ export function TasteFields({ profile }: { profile?: Profile }) {
           <Label htmlFor="budget" className="mb-1.5">
             Budget per order in ₹ (optional)
           </Label>
-          <Input id="budget" name="budget" type="number" min={1} max={1000000} step={1} inputMode="numeric" defaultValue={profile?.budget ?? ""} placeholder="500" />
+          <Input
+            id="budget"
+            name="budget"
+            type="number"
+            min={1}
+            max={1000000}
+            step={1}
+            inputMode="numeric"
+            defaultValue={profile?.budget ?? ""}
+            placeholder="500"
+          />
         </div>
       </div>
     </>

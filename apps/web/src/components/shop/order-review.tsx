@@ -26,7 +26,10 @@ export function OrderReview({ review }: { review: Review }) {
       </p>
 
       {(second || preview.requires_reconfirmation) && (
-        <div className="mt-4 flex gap-3 rounded-lg border border-primary/50 bg-primary/10 p-3.5" role={second ? "alert" : undefined}>
+        <div
+          className="mt-4 flex gap-3 rounded-lg border border-primary/50 bg-primary/10 p-3.5"
+          role={second ? "alert" : undefined}
+        >
           <ShieldAlert className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
           <div className="text-[0.95rem]">
             {reasons.map((reason) => (

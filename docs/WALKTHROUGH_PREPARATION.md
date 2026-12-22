@@ -185,3 +185,34 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 
 - **Why not 40 of 40?** The first count was, until we made the scorer stricter. We report the stricter number.
 - **How can "order 10 paneer biryanis" pass without an order?** Pune has no biryani in the dataset. Saying so is the right answer. The rule for orders above ₹2,000 is tested by an extra request instead.
+
+## Milestone 7: web app
+
+**Problem.** Let anyone order safely in a browser, and show what the AI is doing while it does it.
+
+**How it works.** The browser talks to the backend directly with the user's token. Chat answers arrive as a stream of events, and each event updates one part of the page: text, a tool call, the cart, the review or the order. The menu page orders through the Commerce API without any AI.
+
+**Alternatives considered.** Sending everything through the Next.js server with a cookie: scripts could not read the token, but every login would seem to come from one address and share one rate limit. A hero video: heavier, and it cannot follow the scroll.
+
+**Security.** The page never decides what is safe, it shows what the server decided. Restaurant and AI text is never turned into HTML. The page may only contact our own backend.
+
+**Testing.** 26 browser tests on three screen sizes use the real API, MCP server and database, with a scripted AI. One loses the server's answer after an order and presses again: there is still one order. One real conversation with Gemini also ended in a confirmed order.
+
+**What failed and the fix**
+
+| Failure | Fix |
+|---|---|
+| On large screens the phone's bottom sheet also opened, unseen, and blocked the page | Only one of the two layouts exists at a time |
+| The chat stopped following long replies | Only scrolling up counts as leaving the end |
+| The Telugu font was 140 KB for three words | Keep only the letters used, about 7 KB |
+
+**Known limits.** The token is in `localStorage`, so a script on our page could read it. Tested in Chrome only.
+
+**Where AI assisted.** Claude Code wrote the app, its tests and the image prompts. The food images were made by AI models listed in the web app's README.
+
+**What I verified.** _To fill in. Suggestion: order over ₹2,000 on your phone and see it ask twice._
+
+### Likely questions
+
+- **What stops a double click from ordering twice?** The page ignores the second click, and the server accepts each confirmation once. Either is enough alone.
+- **Are the food pictures real?** No. They are AI illustrations and the site says so.

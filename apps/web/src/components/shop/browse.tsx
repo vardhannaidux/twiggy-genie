@@ -66,7 +66,15 @@ export function Browse() {
             <Label htmlFor="max_price" className="mb-1.5">
               Up to (₹)
             </Label>
-            <Input id="max_price" name="max_price" type="number" min={1} step={1} inputMode="numeric" placeholder="400" />
+            <Input
+              id="max_price"
+              name="max_price"
+              type="number"
+              min={1}
+              step={1}
+              inputMode="numeric"
+              placeholder="400"
+            />
           </div>
           <Button type="submit" size="lg" className="h-11" disabled={busy}>
             <Search /> Search
