@@ -72,7 +72,7 @@ They show Hyderabadi Chicken Biryani, a real dish in the dataset. They were made
 - **Prompts and settings** are in `assets/food/hyderabadi-chicken-biryani/asset.json`.
 - **Mobile versions** extend the plain backdrop above and below the bowl, using code rather than AI.
 - **Known gap:** the side view is a low three-quarter angle, not the 45° asked for. The free daily limit ran out before a better one could be made.
-- **Approval:** images appear on the site only when `"approved": true` is set in `asset.json`. Until then the hero has no pictures. To preview them locally, set `NEXT_PUBLIC_PREVIEW_UNAPPROVED_IMAGES=1`.
+- **Approval:** the owner approved these four on 22 December 2026. New images appear on the site only when `"approved": true` is set in `asset.json`. Until then the hero has no pictures. To preview them locally, set `NEXT_PUBLIC_PREVIEW_UNAPPROVED_IMAGES=1`.
 - **Video:** none was made. The hero does not need one.
 
 To add or replace a dish, edit a folder in `assets/food` and run `npm run images`. It writes AVIF files at 16:9 and 4:5.
@@ -94,6 +94,6 @@ Results on 22 December 2026: 26 passed on desktop, tablet (820 px) and mobile (P
 
 `SCREENSHOTS=1 npm test -- layout` refreshes them.
 
-| Chat | Second confirmation on a phone |
-|---|---|
-| ![Chat with search results](screenshots/genie-2-results-desktop.jpg) | ![Second confirmation](screenshots/genie-4-second-yes-mobile.jpg) |
+| Home | Chat | Second confirmation on a phone |
+|---|---|---|
+| ![Home page](screenshots/home-1-front-desktop.jpg) | ![Chat with search results](screenshots/genie-2-results-desktop.jpg) | ![Second confirmation](screenshots/genie-4-second-yes-mobile.jpg) |

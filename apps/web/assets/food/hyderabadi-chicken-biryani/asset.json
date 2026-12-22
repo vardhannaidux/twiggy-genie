@@ -1,7 +1,7 @@
 {
   "dish": "Hyderabadi Chicken Biryani",
   "datasetExample": "D0083",
-  "approved": false,
+  "approved": true,
   "disclosure": "Illustration made with AI. Not a photograph of any restaurant's dish.",
   "views": {
     "front": {
