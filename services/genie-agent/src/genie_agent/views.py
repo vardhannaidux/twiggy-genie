@@ -81,9 +81,7 @@ def preview_text(preview: dict[str, Any]) -> str:
 def save_allergy_text(allergens: Sequence[str], language: str) -> str:
     names = ", ".join(name.replace("_", " ") for name in allergens)
     if language.startswith("Hinglish"):
-        return (
-            f"Is chat mein {names} avoid karunga. Ise apni profile mein save karein, taaki har jagah lagu ho."
-        )
+        return f"Is chat mein {names} avoid karunga. Ise profile mein save karein, taaki har jagah lagu ho."
     return f"I will avoid {names} in this chat. Save it in your profile so that it applies everywhere."
 
 

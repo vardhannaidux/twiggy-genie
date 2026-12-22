@@ -155,6 +155,7 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 | The same empty search was repeated four times | Empty searches now list the cuisines the city has |
 | "Wait, I am allergic to peanuts" after a preview did not stop the Confirm button | Any new limit cancels the open preview |
 | A dish added on the menu page was not checked against an allergy told in chat | Code looks up every cart dish before a preview |
+| After an outage, the user said "yes" and the AI answered "Your order is confirmed". Nothing had been ordered | Code withdraws any such claim and shows the order again |
 | The AI service failed after writing one word | Withdraw the partial answer and try another model |
 
 **Known limits.** The limit reader understands English and common Hinglish, not Hindi script or other languages. The free Gemini tier allows few requests a minute, so several people chatting at once can see "The AI is busy".

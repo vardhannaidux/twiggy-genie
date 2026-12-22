@@ -3,7 +3,7 @@
 from tests.agent.test_agent import ADD, FIND, PREVIEW, Chat, chat, names, text  # noqa: F401
 from tests.scripted_model import ScriptedModel, call
 
-LIE = "Great! Your order for 1 × Masala Dosa from Spice House 64 is confirmed."
+LIE = "Great! Your order for one Masala Dosa from Spice House 64 is confirmed."
 
 
 def kept(events: list[tuple[str, dict[str, object]]]) -> str:

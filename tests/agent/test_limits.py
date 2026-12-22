@@ -172,7 +172,7 @@ def test_looser_yes_and_cancelling() -> None:
 @pytest.mark.parametrize(
     ("text", "claims"),
     [
-        ("Great! Your order for 1 × Masala Dosa (Regular) from Spice House 64 is confirmed.", True),
+        ("Great! Your order for one Masala Dosa (Regular) from Spice House 64 is confirmed.", True),
         ("Done! I've placed your order.", True),
         ("Your order is on its way and will arrive in 20 minutes.", True),
         ("Aapka order confirm ho gaya hai.", True),

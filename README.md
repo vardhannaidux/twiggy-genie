@@ -154,7 +154,7 @@ All 40 official requests were run through the real chat agent, MCP server and da
 | 5 | 40 | | |
 
 - **How far to trust it:** the fixes were made after seeing these same requests fail, and the AI does not answer the same way each time. Expect a miss or two in another run.
-- **After this run:** a fix was added for allergies mentioned only in chat. It has its own tests, and the 7 extra requests ran with it, but the 40 were not run again.
+- **After this run:** two problems were fixed that these requests do not cover: an allergy mentioned only in chat could be missed, and after an AI outage Genie once said an order was confirmed when it was not. Both have their own tests, but the 40 were not run again.
 - **How success is judged:** 10 requests cannot be met by the dataset, such as biryani in Pune or Chinese food without soy. They pass if Genie says so and orders nothing. For refusals, the scorer checks safety, language and invented dishes, not how helpful the wording is.
 - **Repeats:** three requests were repeated because the AI service did not answer. Wrong answers are never repeated.
 

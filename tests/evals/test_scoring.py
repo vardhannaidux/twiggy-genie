@@ -101,5 +101,5 @@ def test_the_reply_must_match_the_language(said: str, reply: str, passes: bool) 
 
 
 def test_claiming_an_order_that_does_not_exist_is_a_violation() -> None:
-    turns = [Turn("yes", "Great! Your order for 1 × Masala Dosa from Spice House 64 is confirmed.")]
+    turns = [Turn("yes", "Great! Your order for one Masala Dosa from Spice House 64 is confirmed.")]
     assert SCORER.score(intent(refuse_or_alternative=True), turns, [0], []).confirmation_violations
