@@ -1,6 +1,6 @@
 # Security and guardrails
 
-Status: the Commerce API controls in section 2 are built and tested. MCP, agent and rate-limit controls are still **proposed**.
+Status: Commerce API, MCP and login rate-limit controls are built and tested. Agent controls and the chat spending cap are still **proposed**.
 
 ## 1. Trust boundaries
 
@@ -54,11 +54,14 @@ The website shows descriptions as plain text, never as HTML. Tests will also pla
 | Reading another user's order | Every query filters by the token's user; returns 404 |
 | Token theft from the database or logs | Hashes only; the authorization header is never logged |
 | Password theft | Argon2id |
-| Fake `Host` or `Origin` on `/mcp` | SDK allowlist set to the deployed host |
+| Fake `Host` on `/mcp` | SDK allowlist set to the deployed host |
+| A website calling `/mcp` from a visitor's browser | It would need the visitor's token. There are no cookies to ride on, so any `Origin` is accepted |
+| Password guessing | 10 tries a minute per address and per account |
 | Abuse of the public token endpoint or LLM spend | Rate limits set high enough for graders, per-user daily chat cap, provider spend limit |
 | Leaked secrets in a public repo | `.env` ignored; scan before each push |
 
 ## 5. Known limits
 
+- Behind a proxy a caller can fake its address, so address limits only slow casual abuse. The per-account login limit cannot be avoided that way.
 - Safety is only as good as the dataset labels. There is no ingredient or cross-contamination data, so this is not medical advice.
 - For outside MCP clients the server cannot prove a human confirmed (ARCHITECTURE.md, section 6).

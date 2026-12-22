@@ -19,7 +19,10 @@ from tests.conftest import DATASET
 def client(engine: Engine) -> Iterator[TestClient]:
     seed(engine, DATASET)
     url = engine.url.render_as_string(hide_password=False)
-    with TestClient(create_app(Settings(database_url=url)), raise_server_exceptions=False) as client:
+    with TestClient(
+        create_app(Settings(database_url=url, eval_token_limit=100_000, login_limit=100_000)),
+        raise_server_exceptions=False,
+    ) as client:
         yield client
 
 

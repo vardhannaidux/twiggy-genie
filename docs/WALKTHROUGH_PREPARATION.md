@@ -94,3 +94,34 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 - **What if two order requests arrive together?** The cart lock makes them take turns. The second sees a used id. A unique constraint is the backup.
 - **How do you calculate delivery time?** Slowest dish plus travel: straight-line distance × 1.3 at 25 km/h from the city centre. The factor, speed and centre are our assumptions.
 - **Is the dish data reliable for allergies?** Only as good as the labels. There are no ingredients or cross-contamination data, so we never call a dish "allergen-free".
+
+## Milestone 4: MCP server
+
+**Problem.** Claude, Cursor and other AI apps should all be able to order, without a special integration for each.
+
+**How it works.** MCP is a standard way for an AI app to discover and call tools. Our server offers eight. Each tool forwards the user's token to the Commerce API and returns its answer. The server has no rules and no database access of its own.
+
+**Alternatives considered.** Putting the rules in the MCP server: the website would then need a second copy. Letting it read the database directly: faster, but it could skip the rules. OAuth sign-in: more work, and the brief asks for bearer tokens.
+
+**Security.** A bad token gets a 401 before any tool runs. No tool accepts a user id, address or price. Restaurant descriptions never reach the AI. `place_order` is marked destructive, so AI apps can ask the user first.
+
+**Testing.** Tests run the real application on a real port. A whole order is placed with both the new and the old protocol version. The official MCP Inspector was also run against it.
+
+**What failed and the fix**
+
+| Failure | Fix |
+|---|---|
+| Online tutorials use `FastMCP`, which version 2 of the SDK renamed | Read the current SDK documentation and used `MCPServer` |
+| Inspector showed our code's indentation inside tool descriptions, wasting tokens | Clean the text when registering, and test for it |
+| A test expected "closed" but got "contains peanut" | The test used the wrong dish. The app was right |
+
+**Where AI assisted.** Claude Code wrote the code and tests.
+
+**What I verified.** _To fill in. Suggestion: connect Claude or Cursor to the server, ask for dinner, and watch which tools it calls._
+
+### Likely questions
+
+- **What is Streamable HTTP?** The MCP transport for remote servers: ordinary HTTP requests to one address, with streaming when needed.
+- **Why does the server keep no session?** All state is in the database, so a restart does not disconnect anyone.
+- **What does the AI see when an order is refused?** An error with a code and a reason, such as `ALLERGEN_CONFLICT ... contains peanut`, so it can suggest something else.
+- **Could a malicious AI app ignore the preview step?** It could call preview and then place by itself. The server cannot prove a person agreed. It still cannot break diet, allergy or ownership rules.

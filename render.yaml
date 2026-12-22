@@ -1,0 +1,12 @@
+# Render blueprint: New > Blueprint, then choose this repository.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile
+    region: singapore # next to the Neon database
+    plan: free # sleeps after 15 idle minutes; use starter for judging
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false # typed into Render's dashboard, never stored here

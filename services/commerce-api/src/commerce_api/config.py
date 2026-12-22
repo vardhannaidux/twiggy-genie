@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     database_url: SecretStr
     token_ttl_days: int = Field(default=30, gt=0)
     confirmation_ttl_minutes: int = Field(default=5, gt=0)
+    # Per minute. Evaluation runs create many users quickly, so that limit is generous.
+    eval_token_limit: int = Field(default=120, gt=0)
+    login_limit: int = Field(default=10, gt=0)
     # Simulated minutes that pass per real minute once cooking starts.
     simulation_speed: float = Field(default=10, gt=0)
     # Off by default: is_open always blocks orders, open_hours only warns (ROADMAP, D1).

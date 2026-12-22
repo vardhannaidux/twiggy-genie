@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the Commerce API is built (milestones 1 to 3). The rest is the agreed design. See ROADMAP.md.
+Status: the Commerce API and MCP server are built (milestones 1 to 4). The rest is the agreed design. See ROADMAP.md.
 
 ## 1. System
 
@@ -47,7 +47,7 @@ flowchart LR
 | LLM behind a small adapter | Switch provider by environment variable; compare models on the eval suite | Hard-coding one vendor |
 | Next.js, TypeScript, Tailwind, shadcn/ui on Vercel | Fast to build, streaming support | Framer Motion/GSAP: skip unless time remains |
 
-**Why one container?** The three services are separate packages that only talk over HTTP. Running them in one container gives graders a single base URL and costs one instance instead of three. They can be split by changing `COMMERCE_API_URL` and `MCP_URL`. The trade-off is that they scale and fail together. Run one worker, because older MCP sessions are held in process memory.
+**Why one container?** The three services are separate packages that only talk over HTTP. Running them in one container gives graders a single base URL and costs one instance instead of three. They can be split by changing `COMMERCE_API_URL` and `MCP_URL`. The trade-off is that they scale and fail together. Run one worker, because rate limits are counted in process memory. `deploy/app.py` joins the services; the MCP server still reaches the Commerce API over HTTP, inside the container.
 
 ## 3. Repository
 
@@ -109,6 +109,8 @@ Money is integer rupees. The unique `orders.confirmation_hash` means even a code
 4. The user id always comes from the token, never from a tool argument. So one user cannot name another's cart or order.
 
 Opaque tokens instead of JWTs: they can be revoked at once, and there is no signing key to leak. Cost: one indexed lookup per request. The MCP server forwards the user's token to the Commerce API; this is acceptable only because both are one trust domain and the token is issued for both.
+
+**No OAuth.** The MCP specification describes OAuth for signing in. The brief asks for a per-user bearer token, so the server checks tokens itself and does not advertise an OAuth server. Clients must let you set a request header.
 
 ## 6. Order confirmation
 

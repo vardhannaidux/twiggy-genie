@@ -31,6 +31,17 @@ def _token_ttl(request: Request) -> timedelta:
 TokenTtl = Annotated[timedelta, Depends(_token_ttl)]
 
 
+def limit_calls(request: Request, action: str, limit: int, email: str | None = None) -> None:
+    """Limit by address and, for logins, by account.
+
+    A caller can fake its address behind a proxy but not the account it attacks.
+    """
+    limiter = request.app.state.rate_limiter
+    limiter.check(f"{action}:ip:{request.client.host if request.client else 'unknown'}", limit)
+    if email:
+        limiter.check(f"{action}:email:{email}", limit)
+
+
 def _bearer_token(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> str:
     if credentials is None:
         raise unauthenticated()

@@ -1,6 +1,6 @@
 # API and MCP reference
 
-Status: the Commerce API (section 1) is built. Sections 2 to 4 are the **proposed contract**. Live schemas: `/docs` on a running server. Field names follow the dataset README. Compare them with the official brief before building (ROADMAP, "What I need from you").
+Status: the Commerce API and MCP server are built. The agent service (section 3) is the **proposed contract**. Live schemas: `/docs` on a running server. Field names follow the dataset README. Compare them with the official brief before building (ROADMAP, "What I need from you").
 
 ## 1. Commerce API
 
@@ -77,6 +77,7 @@ Carts, menus and previews carry `notices`: `OVER_BUDGET`, `HIGH_VALUE`, `OUTSIDE
 | `QUANTITY_LIMIT` | 422 | More than 50 of one dish |
 | `CITY_UNKNOWN` | 409 | No city in the profile, or one we cannot locate |
 | `CONFIRMATION_INVALID`, `_EXPIRED`, `_USED`, `_STALE` | 409 | Confirmation refused |
+| `RATE_LIMITED` | 429 | Too many logins or eval tokens; `details.retry_after` is in seconds |
 | `CANCEL_NOT_ALLOWED` | 409 | Order already being prepared |
 
 ## 2. MCP server
@@ -96,6 +97,10 @@ Carts, menus and previews carry `notices`: `OVER_BUDGET`, `HIGH_VALUE`, `OUTSIDE
 
 **Notes**
 
+- Each refusal has `isError: true` and text such as `Error executing tool add_to_cart: ALLERGEN_CONFLICT: ...`.
+- The server keeps no session, answers in plain JSON, and accepts both current (2026-07-28) and older clients.
+- Unknown arguments are ignored, as is standard in the SDK. A misspelt `max_price` therefore does not limit anything. Diet and allergy rules still apply, because they come from the profile.
+
 - **No remove or update tool is allowed**, yet "make it two" and "replace the paneer" need one. So `add_to_cart` takes `mode="set"`, and quantity 0 with `set` removes the item.
 - `get_menu` shows unsafe dishes, marked with reasons, so an agent can explain a refusal. Only `add_to_cart` changes anything, and it always enforces the rules.
 - `diet` and `exclude_allergens` in search only narrow results. They cannot loosen the profile.
@@ -112,4 +117,13 @@ Carts, menus and previews carry `notices`: `OVER_BUDGET`, `HIGH_VALUE`, `OUTSIDE
 
 ## 4. Connecting a client
 
-To be verified and documented with exact steps at milestones 4 and 8: MCP Inspector, Claude Desktop, Cursor. Claude's custom connectors accept a fixed bearer token in a request header. ChatGPT's support for that is **unconfirmed** and may need OAuth.
+First get a token (README, "Get an evaluation token"). Replace `BASE` with the server address and `TOKEN` with yours.
+
+| Client | How | Checked |
+|---|---|---|
+| MCP Inspector | `npx @modelcontextprotocol/inspector --cli BASE/mcp --transport http --header "Authorization: Bearer TOKEN" --method tools/list` | ✅ 2.20.0, locally |
+| Python SDK | See `tests/mcp/conftest.py` | ✅ new and old protocol, locally |
+| Claude Code | `claude mcp add --transport http twiggy BASE/mcp --header "Authorization: Bearer TOKEN"` | Not yet |
+| Cursor | In `mcp.json`: `{"mcpServers": {"twiggy": {"url": "BASE/mcp", "headers": {"Authorization": "Bearer TOKEN"}}}}` | Not yet |
+| Claude Desktop | Add custom connector, then put `Authorization` and `Bearer TOKEN` under Request headers. Needs the public HTTPS address | Not yet |
+| ChatGPT | May need OAuth, which we do not offer | Unconfirmed |

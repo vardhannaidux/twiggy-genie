@@ -9,7 +9,7 @@
 | 1 ✅ | Repo skeleton, database, seed | 120 + 3,000 rows match the source; rerun changes nothing | 22 |
 | 2 ✅ | Auth, profiles, eval token | Two tokens give two isolated users | 22 |
 | 3 ✅ | Search, menu, cart, guardrails, preview, place, track, cancel | Guardrail tests pass for every diet and allergen | 23 |
-| 4 | MCP server, 8 tools, rate limits, **first deploy** | A remote MCP client completes an order over HTTPS | 23–24 |
+| 4 (code ✅, deploy pending) | MCP server, 8 tools, rate limits, **first deploy** | A remote MCP client completes an order over HTTPS | 23–24 |
 | 5 | Genie agent | Multi-turn examples from the brief work | 24 |
 | 6 | Eval suite | At least 25 intents run (target 40), real results saved | 24–25 |
 | 7 | Web app | Full order in an incognito window | 25 |
@@ -23,8 +23,8 @@ Deploying at milestone 4 rather than the end is deliberate: hosting problems are
 |---|---|---|---|
 | Fresh user per eval token | Commerce auth | 2 | `test_accounts` |
 | Cart and order isolation | Commerce repositories | 2, 3 | `test_accounts`, `test_orders` |
-| Eight MCP tools, typed | MCP server | 4 | `test_mcp_tools` |
-| Bearer auth on `/mcp` | Token verifier | 4 | `test_mcp_auth` |
+| Eight MCP tools, typed | MCP server | 4 | `test_mcp_server` |
+| Bearer auth on `/mcp` | Token verifier | 4 | `test_mcp_server` |
 | Confirmation rules | Confirmations | 3 | `test_orders` (expired, reused, stale, wrong user, parallel) |
 | Diet and allergen safety | `domain/safety` | 3 | `test_safety`: every dish × diet × allergen combination |
 | Fresh confirmation above ₹2,000 | Confirmations | 3 | `test_orders` (2,000 and 2,001) |

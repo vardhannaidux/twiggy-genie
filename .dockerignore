@@ -1,0 +1,10 @@
+**
+!pyproject.toml
+!uv.lock
+!.python-version
+!packages
+!services
+!deploy
+!dataset
+**/__pycache__
+**/*.zip

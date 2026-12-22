@@ -2,7 +2,7 @@
 
 Order food from any AI assistant over MCP. Built for India AI Open, Round 2 (AI Engineer, Build).
 
-**Status:** in progress. Milestones 1 to 3 of 8 are done: the full Commerce API, with search, carts, guardrails and orders. The MCP server, agent and website come next. See the [roadmap](docs/ROADMAP.md).
+**Status:** in progress. the Commerce API and the MCP server with its eight tools work and are tested. The agent, evaluation suite and website come next. Not deployed yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Set up
 
@@ -17,10 +17,10 @@ uv run alembic -c services/commerce-api/alembic.ini upgrade head
 uv run twiggy-seed
 ```
 
-3. Start the API, then open http://127.0.0.1:8000/docs
+3. Start the API and MCP server together. API docs are at http://127.0.0.1:8000/docs and MCP is at http://127.0.0.1:8000/mcp
 
 ```
-uv run uvicorn commerce_api.main:app --reload
+uv run python -m deploy.serve
 ```
 
 ## Get an evaluation token
@@ -32,6 +32,14 @@ curl -X POST http://127.0.0.1:8000/api/eval/token -H "Content-Type: application/
 ```
 
 Send the token as `Authorization: Bearer <token>`, for example to `GET /api/me`.
+
+## Connect an AI assistant
+
+Point any MCP client that supports request headers at `/mcp`, with `Authorization: Bearer <token>`. Steps for each client are in the [reference](docs/API_REFERENCE.md#4-connecting-a-client).
+
+## Deploy
+
+`render.yaml` describes the Render service. Choose New > Blueprint in Render, pick this repository and enter `DATABASE_URL`. `docker compose up --build` runs the same container locally with its own database; this has **not been tested yet**.
 
 ## Checks
 
@@ -53,4 +61,4 @@ Tests start their own local PostgreSQL and never use `DATABASE_URL`. The first r
 
 ## AI usage
 
-Claude Code assisted with dataset analysis, design documents, code and tests.
+Claude Code wrote much of the code, tests and documents, and ran Git commands, under the owner's direction. [Walkthrough preparation](docs/WALKTHROUGH_PREPARATION.md) records this for each milestone, along with what the owner checked.
