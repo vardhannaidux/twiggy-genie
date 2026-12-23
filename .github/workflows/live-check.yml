@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Backend
-        run: curl --fail --silent --show-error --max-time 100 --retry 2 https://twiggy-genie-w3s3.onrender.com/healthz
+        # A sleeping server may answer 502 at once, so keep asking while it wakes.
+        run: curl --fail --silent --show-error --max-time 100 --retry 10 --retry-delay 6 --retry-all-errors https://twiggy-genie-w3s3.onrender.com/healthz
       - name: Website
         run: curl --fail --silent --show-error --max-time 30 --retry 2 --output /dev/null https://twiggy-genie-blond.vercel.app/

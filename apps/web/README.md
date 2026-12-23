@@ -53,7 +53,7 @@ A new chat offers two dishes for the current meal in India, such as idli at brea
 
 ## A sleeping server
 
-The free server sleeps when idle. The site wakes it as soon as anyone opens a page, and says so if it takes more than three seconds.
+The free server sleeps when idle. The site wakes it as soon as anyone opens a page, and says so if it takes more than three seconds. While it wakes, the host sometimes answers 502 at once instead of waiting, so the site keeps asking for up to 90 seconds. Pages that only read data then load by themselves. Anything that changes data, such as placing an order, is never sent again by itself.
 
 ## Voice
 

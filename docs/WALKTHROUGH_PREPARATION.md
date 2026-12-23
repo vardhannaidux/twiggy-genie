@@ -216,6 +216,7 @@ Updated at each milestone. **"What I verified" is for you to fill in, truthfully
 | Failure | Fix |
 |---|---|
 | On large screens the phone's bottom sheet also opened, unseen, and blocked the page | Only one of the two layouts exists at a time |
+| A sleeping server answered 502 at once, so the first visitor saw an error | Keep asking until it wakes, but repeat only requests that read |
 | The chat stopped following long replies | Only scrolling up counts as leaving the end |
 | The Telugu font was 140 KB for three words | Keep only the letters used, about 7 KB |
 

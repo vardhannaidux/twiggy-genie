@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
 import { useSession } from "@/components/account/session";
-import { isUnreachable } from "@/lib/api";
 
 /** Caches searches, menus and orders. The cart and confirmations never come from a cache. */
 export function QueryProvider({ children }: { children: ReactNode }) {
@@ -19,8 +18,8 @@ function Cache({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            // The server's refusals are final. Only a lost connection is worth another try.
-            retry: (count, error) => count < 1 && isUnreachable(error),
+            // The server's refusals are final, and a lost connection is already tried again in api.ts.
+            retry: false,
             refetchOnWindowFocus: false,
           },
         },

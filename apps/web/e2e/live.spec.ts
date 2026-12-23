@@ -114,6 +114,40 @@ test("a sleeping server is explained until it wakes", async ({ page }) => {
   await expect(page.getByText(/Waking up the kitchen/)).toHaveCount(0);
 });
 
+test.describe("when the server does not answer", () => {
+  test.use({ allow: /502|ERR_FAILED/ });
+
+  test("a sleeping server that answers 502 is asked again until it wakes", async ({ page }) => {
+    await signedIn(page);
+    let awake = false;
+    await page.route(/\/(healthz|api\/|agent\/)/, (route) =>
+      awake ? route.continue() : route.fulfill({ status: 502, body: "502" }),
+    );
+    await page.goto("/orders");
+    await expect(page.getByText(/Waking up the kitchen/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+    const loaded = page.waitForResponse((r) => r.url().endsWith("/api/orders") && r.ok());
+    awake = true;
+    await loaded;
+    await expect(page.getByText(/Waking up the kitchen/)).toHaveCount(0);
+  });
+
+  test("a yes to an order is never sent twice", async ({ page }) => {
+    await signedIn(page);
+    await page.goto("/genie");
+    await say(page, "Order some biryani");
+    let sent = 0;
+    await page.route(/\/agent\/confirm/, (route) => {
+      sent++;
+      return route.abort();
+    });
+    await page.getByTestId("confirm-order").click();
+    await expect.poll(() => sent).toBe(1);
+    await page.waitForTimeout(3_000);
+    expect(sent).toBe(1);
+  });
+});
+
 test.describe("voice", () => {
   /** A stand-in for the browser's speech engine. A real one needs a microphone and a person. */
   const fakeSpeech = (page: Page, outcome: { hears?: string; fails?: string }) =>

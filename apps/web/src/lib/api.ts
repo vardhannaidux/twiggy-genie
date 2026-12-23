@@ -31,14 +31,45 @@ export const isUnreachable = (error: unknown) => error instanceof ApiError && er
 export const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let waking: Promise<boolean> | null = null;
+
+/** Knocks until the server answers, for up to 90 seconds. While it wakes, the host may answer 502 at once. */
+export function serverAwake(): Promise<boolean> {
+  const knock = async () => {
+    const giveUp = Date.now() + 90_000;
+    while (Date.now() < giveUp) {
+      const wait = AbortSignal.timeout(giveUp - Date.now());
+      const response = await fetch(`${API_URL}/healthz`, { cache: "no-store", signal: wait }).catch(() => null);
+      if (response?.ok) return true;
+      await pause(2_000);
+    }
+    return false;
+  };
+  // Everyone who asks at the same time shares one round of knocking.
+  return (waking ??= knock().finally(() => (waking = null)));
+}
+
 async function send(path: string, init: RequestInit & { token?: string | null }): Promise<Response> {
   const { token, ...rest } = init;
   const headers = new Headers(rest.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (rest.body) headers.set("Content-Type", "application/json");
+  const ask = async () => {
+    const answer = await fetch(API_URL + path, { ...rest, headers, cache: "no-store" });
+    // These come from the host, when our server is asleep or restarting.
+    if ([502, 504].includes(answer.status)) throw new Error("The server did not answer");
+    return answer;
+  };
   let response: Response;
   try {
-    response = await fetch(API_URL + path, { ...rest, headers, cache: "no-store" });
+    // Reading twice is harmless. Anything that changes data is never sent again by itself.
+    const reads = !rest.method || rest.method === "GET";
+    response = await ask().catch(async (error) => {
+      if (!reads || rest.signal?.aborted || !navigator.onLine || !(await serverAwake())) throw error;
+      return ask();
+    });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError(0, "UNREACHABLE", "We can't reach the kitchen. Check your connection and try again.");

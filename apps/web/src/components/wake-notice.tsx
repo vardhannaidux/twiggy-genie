@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { API_URL } from "@/lib/api";
+import { serverAwake } from "@/lib/api";
 
 const SLOW = 3_000;
 const SLEEPS_AFTER = 10 * 60_000;
@@ -12,25 +12,21 @@ export function WakeNotice() {
   const [waking, setWaking] = useState(false);
   useEffect(() => {
     let asked = 0;
+    let gone = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const stop = new AbortController();
     const knock = async () => {
       if (document.hidden || Date.now() - asked < SLEEPS_AFTER) return;
       asked = Date.now();
       clearTimeout(timer);
       timer = setTimeout(() => setWaking(true), SLOW);
-      try {
-        await fetch(`${API_URL}/healthz`, { cache: "no-store", signal: stop.signal });
-      } catch {
-        // Whatever the person does next will explain a failure.
-      }
+      await serverAwake();
       clearTimeout(timer);
-      if (!stop.signal.aborted) setWaking(false);
+      if (!gone) setWaking(false);
     };
     void knock();
     document.addEventListener("visibilitychange", knock);
     return () => {
-      stop.abort();
+      gone = true;
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", knock);
     };

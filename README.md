@@ -43,7 +43,7 @@ These accounts are public and shared, so other visitors may see or change their 
 | M1 | Sign-up, login, profile, one owner per cart and order | ✅ | Tests; user separation also attacked live |
 | M2 | Search, menus, carts, order lifecycle, closed restaurants | ✅ | Tests against the original dataset |
 | M3 | MCP server with eight tools and the confirmation rule | ✅ | Live with MCP Inspector and the Python SDK. Claude Desktop and Cursor: not checked yet |
-| M4 | Genie agent, several messages, one question when unclear | ✅ | Tests and the evaluation below |
+| M4 | Genie agent, several messages, one question when unclear | ✅ | Tests, the evaluation below, and a 15-message chat on the live site (23 Dec): one order placed after a yes, then cancelled |
 | M5 | Guardrails in code | ✅ | 30 of 30 live trap tests passed, 22 Dec 2026 |
 | M6 | Evaluation of all 40 requests | ✅ | [Results](#evaluation-results) |
 | G1 | Streamed replies with visible tool calls | ✅ | Browser tests |
@@ -195,7 +195,7 @@ AI wrote most of this project. The owner directed it, chose between options and 
 | Evaluation and trap tests | Claude Code | Wrote and ran them, read the conversations, fixed what failed | Asked for the traps to be tested on the live server |
 | Documents | Claude Code | Wrote them, including this log | Asked for them |
 | Git | Claude Code | Ran the commits and pushes in the owner's name, when work was tested | Told it to |
-| Inside the product | Gemini 3.5 Flash-Lite, then 3.1 Flash-Lite as backup | Understands requests and picks tools. It cannot place an order | |
+| Inside the product | Gemini 3.5 Flash-Lite, then 3.1 Flash-Lite. If both are used up, gpt-oss-120b and gpt-oss-20b on Groq | Understands requests and picks tools. It cannot place an order | |
 
 **Mistakes the AI made, and how they were caught**
 
