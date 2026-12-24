@@ -4,9 +4,12 @@ They stay separate: the MCP server reaches the Commerce API over HTTP, here as
 well as when they run apart.
 """
 
+import asyncio
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import httpx2
 from commerce_api.main import create_app as create_commerce_app
 from genie_agent.llm.base import LanguageModel
 from genie_agent.main import create_app as create_agent_app
@@ -19,6 +22,8 @@ from starlette.routing import Mount, Route
 from starlette.types import Receive, Scope, Send
 from twiggy_mcp.config import McpSettings
 from twiggy_mcp.server import build_mcp_app
+
+from deploy.keep_awake import keep_awake
 
 
 def create_app(model: LanguageModel | None = None) -> Starlette:
@@ -47,8 +52,16 @@ def create_app(model: LanguageModel | None = None) -> Starlette:
             commerce.router.lifespan_context(commerce),
             mcp.running(),
             agent.router.lifespan_context(agent),
+            httpx2.AsyncClient(timeout=30) as http,
         ):
-            yield
+            # Render sets this address. Anywhere else there is nothing to keep awake.
+            url = os.environ.get("RENDER_EXTERNAL_URL")
+            visits = asyncio.create_task(keep_awake(url, http)) if url else None
+            try:
+                yield
+            finally:
+                if visits:
+                    visits.cancel()
 
     return Starlette(
         routes=[Route("/", home), Mount("/", app=dispatch)],

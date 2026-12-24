@@ -11,7 +11,7 @@ Order food from any AI assistant over MCP. Built for India AI Open, Round 2 (AI 
 | MCP server | `https://twiggy-genie-w3s3.onrender.com/mcp` ([get a token](#get-an-evaluation-token), [connect a client](#connect-an-ai-assistant)) |
 | API docs | [twiggy-genie-w3s3.onrender.com/docs](https://twiggy-genie-w3s3.onrender.com/docs) |
 
-The MCP address is for AI apps. Opened in a browser, it answers 401 because it needs a token. The free backend sleeps when idle, so the first request can take a minute.
+The MCP address is for AI apps. Opened in a browser, it answers 401 because it needs a token. The free backend rests from 1 am to about 8 am in India. The first request in that time can take a minute.
 
 **Status:** the Commerce API, MCP server, Genie chat agent, [website](apps/web/README.md) and evaluation suite are built, tested and online. See the [roadmap](docs/ROADMAP.md).
 
