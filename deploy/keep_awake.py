@@ -1,39 +1,23 @@
-"""Stops Render's free plan from putting the server to sleep while people may visit.
+"""Stops Render's free plan from putting the server to sleep.
 
-Render stops a free server after 15 minutes without a visit, and the next visitor then waits
-about a minute. So the server visits its own public address every 10 minutes. It rests at night,
-because Render's free hours are limited and shared with the owner's other projects.
+Render stops a free server after 15 minutes without a visit. The next visitor then waits about a
+minute, or gets a 502. So the server visits its own public address every 10 minutes, day and
+night. A full month is at most 744 hours, and the free plan gives 750.
 """
 
 import asyncio
 import logging
-from collections.abc import Callable
-from datetime import datetime
-from zoneinfo import ZoneInfo
 
 import httpx2
 
 INTERVAL_SECONDS = 10 * 60
-INDIA = ZoneInfo("Asia/Kolkata")
-REST_FROM, REST_UNTIL = 1, 7  # 1 am to 7 am: about 560 of the 750 free hours in a month
 
 logger = logging.getLogger(__name__)
 
 
-def is_day(now: datetime) -> bool:
-    return not REST_FROM <= now.astimezone(INDIA).hour < REST_UNTIL
-
-
-async def keep_awake(
-    url: str,
-    http: httpx2.AsyncClient,
-    interval: float = INTERVAL_SECONDS,
-    now: Callable[[], datetime] = lambda: datetime.now(INDIA),
-) -> None:
+async def keep_awake(url: str, http: httpx2.AsyncClient, interval: float = INTERVAL_SECONDS) -> None:
     while True:
         await asyncio.sleep(interval)
-        if not is_day(now()):
-            continue
         try:
             await http.get(f"{url.rstrip('/')}/healthz")
         except httpx2.HTTPError as error:

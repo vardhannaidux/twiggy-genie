@@ -1,10 +1,10 @@
 # Checks that the live site and backend answer. GitHub skips many of these runs, so the backend
-# keeps itself awake (deploy/keep_awake.py). Nights are left out to save Render's free hours.
+# keeps itself awake (deploy/keep_awake.py).
 name: Live check
 
 on:
   schedule:
-    - cron: "7,37 2-19 * * *" # 7:37 am to 1:07 am in India
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions: {}
